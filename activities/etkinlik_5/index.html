@@ -1,0 +1,1278 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>بوابة الأنشطة التفاعلية</title>
+    
+    <script src="../../vendor/tailwindcss.js"></script>
+    <script src="../../vendor/vue.global.js"></script>
+    <link rel="stylesheet" href="../../vendor/fontawesome/css/all.min.css">
+    <script src="../../vendor/confetti.min.js"></script>
+
+    <style>
+        @font-face {
+            font-family: 'Arakom';
+            src: local('AraKom'),
+                 url('arakom.woff2') format('woff2'),
+                 url('arakom.woff') format('woff'),
+                 url('arakom.ttf') format('truetype');
+            font-weight: normal;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        *, body, button, select, textarea, input, div, span, p, h1, h2, h3, h4, h5, h6 {
+            font-family: 'Arakom', 'Arial', sans-serif;
+        }
+
+        svg, .font-mono, .num-font {
+            font-family: 'Arial', sans-serif !important;
+        }
+
+        .fa, .fas, .far, .fal, .fab, .fa-solid, .fa-regular, .fa-brands, [class^="fa-"], [class*=" fa-"] {
+            font-family: "Font Awesome 6 Free", "Font Awesome 6 Brands" !important;
+        }
+
+        body {
+            font-family: 'Arakom', 'Arial', sans-serif;
+            background-color: #f1f5f9;
+            -webkit-font-smoothing: antialiased;
+            background-image: 
+                radial-gradient(at 0% 0%, hsla(253,30%,75%,0.7) 0, transparent 50%), 
+                radial-gradient(at 50% 0%, hsla(210,60%,75%,0.7) 0, transparent 50%), 
+                radial-gradient(at 100% 0%, hsla(339,60%,75%,0.7) 0, transparent 50%);
+            background-size: 100% 350px;
+            background-repeat: no-repeat;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .game-card {
+            transition: all 0.35s cubic-bezier(0.25, 0.8, 0.25, 1);
+            transform-style: preserve-3d;
+        }
+        
+        .game-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 25px 30px -5px rgba(0, 0, 0, 0.12), 0 15px 15px -5px rgba(0, 0, 0, 0.04);
+        }
+
+        .game-card:active {
+            transform: translateY(-2px) scale(0.98);
+        }
+
+        .icon-container {
+            transition: transform 0.3s ease;
+        }
+        
+        .game-card:hover .icon-container {
+            transform: scale(1.12) rotate(-6deg);
+        }
+
+        @keyframes slideUpFade {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-slide-up {
+            animation: slideUpFade 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            opacity: 0;
+        }
+
+        .delay-100 { animation-delay: 100ms; }
+        .delay-200 { animation-delay: 200ms; }
+        .delay-300 { animation-delay: 300ms; }
+        
+        .app-border {
+            border-radius: 1.75rem;
+        }
+
+        .bg-arabesque {
+            background-image: radial-gradient(rgba(99, 102, 241, 0.08) 2px, transparent 2px), radial-gradient(rgba(16, 185, 129, 0.08) 2px, transparent 2px);
+            background-size: 40px 40px;
+            background-position: 0 0, 20px 20px;
+        }
+
+        .floating-letter {
+            position: absolute;
+            font-family: 'Arakom', 'Arial', sans-serif;
+            user-select: none;
+            pointer-events: none;
+            font-weight: bold;
+            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.05));
+            animation: floatAnim 9s ease-in-out infinite alternate;
+        }
+
+        @keyframes floatAnim {
+            0% { transform: translateY(0px) rotate(0deg) scale(1); }
+            50% { transform: translateY(-18px) rotate(6deg) scale(1.08); }
+            100% { transform: translateY(12px) rotate(-6deg) scale(0.95); }
+        }
+
+        @keyframes spinSlow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .animate-spin-slow {
+            animation: spinSlow 60s linear infinite;
+        }
+
+        .delay-a { animation-delay: 0s; animation-duration: 8s; }
+        .delay-b { animation-delay: 2s; animation-duration: 11s; }
+        .delay-c { animation-delay: 4s; animation-duration: 9s; }
+        .delay-d { animation-delay: 1s; animation-duration: 12s; }
+        .delay-e { animation-delay: 3s; animation-duration: 10s; }
+
+        .card-perspective {
+            perspective: 1000px;
+        }
+
+        .card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+
+        .card-perspective.flipped .card-inner,
+        .card-perspective.matched .card-inner {
+            transform: rotateY(180deg) !important;
+        }
+
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 1.25rem;
+            overflow: hidden;
+        }
+
+        .card-back {
+            transform: rotateY(180deg);
+        }
+
+        @keyframes matchedPulse {
+            0% { transform: rotateY(180deg) scale(1); }
+            50% { transform: rotateY(180deg) scale(1.06); }
+            100% { transform: rotateY(180deg) scale(1); }
+        }
+
+        .matched-anim {
+            animation: matchedPulse 0.4s ease-in-out forwards;
+        }
+
+        .card-perspective.matched {
+            cursor: default;
+            pointer-events: none;
+        }
+
+        .card-perspective.matched .card-back {
+            border-color: #10b981 !important;
+            box-shadow: 0 4px 14px 0 rgba(16, 185, 129, 0.25) !important;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-10px); }
+            40%, 80% { transform: translateX(10px); }
+        }
+        .animate-shake {
+            animation: shake 0.4s ease-in-out;
+        }
+
+        @keyframes successPulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.08); }
+            100% { transform: scale(1); }
+        }
+        .animate-correct {
+            animation: successPulse 0.5s ease-in-out;
+        }
+
+        .horizontal-scroll {
+            scrollbar-width: thin;
+            scrollbar-color: #cbd5e1 transparent;
+        }
+        .horizontal-scroll::-webkit-scrollbar {
+            height: 10px;
+        }
+        .horizontal-scroll::-webkit-scrollbar-track {
+            background: rgba(255,255,255,0.5);
+            border-radius: 20px;
+        }
+        .horizontal-scroll::-webkit-scrollbar-thumb {
+            background-color: #cbd5e1;
+            border-radius: 20px;
+            border: 3px solid transparent;
+            background-clip: padding-box;
+        }
+        
+        .slide-enter-active, .slide-leave-active {
+            transition: all 0.5s ease-out;
+        }
+        .slide-enter-from {
+            opacity: 0;
+            transform: translateX(50px);
+        }
+        .slide-leave-to {
+            opacity: 0;
+            transform: translateX(-50px);
+        }
+    </style>
+</head>
+
+<body class="min-h-screen bg-arabesque relative overflow-x-hidden text-slate-800">
+
+    <div class="fixed inset-0 overflow-hidden pointer-events-none z-0">
+        <div class="floating-letter delay-a text-8xl sm:text-9xl top-[8%] left-[6%] text-indigo-500/15">ض</div>
+        <div class="floating-letter delay-b text-8xl sm:text-9xl top-[65%] left-[4%] text-purple-500/15">ق</div>
+        <div class="floating-letter delay-c text-7xl sm:text-8xl top-[15%] right-[6%] text-emerald-500/15">ش</div>
+        <div class="floating-letter delay-d text-8xl sm:text-9xl top-[72%] right-[5%] text-blue-500/15">ع</div>
+        <div class="floating-letter delay-e text-7xl sm:text-8xl top-[42%] right-[10%] text-amber-500/15">ن</div>
+        <div class="floating-letter delay-a text-7xl sm:text-8xl top-[82%] left-[42%] text-indigo-500/15">و</div>
+        <div class="floating-letter delay-c text-6xl sm:text-7xl top-[4%] left-[45%] text-teal-500/15">أ</div>
+        <div class="floating-letter delay-b text-7xl sm:text-8xl top-[38%] left-[10%] text-rose-500/15">م</div>
+        
+        <svg class="absolute -top-24 -left-24 w-96 h-96 opacity-[0.07] text-indigo-700 animate-spin-slow" viewBox="0 0 200 200" fill="currentColor">
+            <path d="M100 0 L120 40 L160 20 L140 60 L180 80 L140 100 L180 120 L140 140 L160 180 L120 160 L100 200 L80 160 L40 180 L60 140 L20 120 L60 100 L20 80 L60 60 L40 20 L80 40 Z" />
+        </svg>
+        <svg class="absolute -bottom-28 -right-28 w-[30rem] h-[30rem] opacity-[0.07] text-emerald-700 animate-spin-slow" style="animation-direction: reverse;" viewBox="0 0 200 200" fill="currentColor">
+            <path d="M100 0 L120 40 L160 20 L140 60 L180 80 L140 100 L180 120 L140 140 L160 180 L120 160 L100 200 L80 160 L40 180 L60 140 L20 120 L60 100 L20 80 L60 60 L40 20 L80 40 Z" />
+        </svg>
+    </div>
+
+    <div id="view-menu" class="w-full min-h-screen flex flex-col items-center justify-center p-4 sm:p-8 relative z-10">
+        <main class="w-full max-w-5xl mx-auto my-auto py-6">
+            <header class="text-center mb-10 sm:mb-14 animate-slide-up delay-100">
+                <h1 class="text-6xl sm:text-7xl md:text-8xl font-black text-slate-900 tracking-tight drop-shadow-md mb-2" style="text-shadow: 0 0 10px rgba(255,255,255,1), 0 0 20px rgba(255,255,255,1), 0 0 30px rgba(255,255,255,0.8);">
+                    أَهْلًا وَسَهْلًا
+                </h1>
+                <p class="text-xl sm:text-2xl font-bold text-slate-600">اِخْتَر النَّشاط!</p>
+            </header>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 px-2 sm:px-0">
+                <!-- Activity 1 Card -->
+                <div onclick="switchView('e1')" class="game-card app-border bg-white p-6 sm:p-8 border-2 border-transparent hover:border-amber-400 flex flex-col items-center text-center group relative overflow-hidden animate-slide-up delay-200 cursor-pointer shadow-xl">
+                    <div class="absolute top-0 right-0 w-36 h-36 bg-gradient-to-br from-amber-100 to-amber-500/10 rounded-bl-full opacity-60 -mr-10 -mt-10 transition-transform group-hover:scale-125"></div>
+                    
+                    <div class="relative z-10 w-full flex flex-col items-center">
+                        <div class="icon-container w-22 h-22 sm:w-24 sm:h-24 rounded-2xl bg-gradient-to-br from-amber-500 via-orange-600 to-red-600 text-white flex items-center justify-center text-4xl sm:text-5xl shadow-lg mb-5 shadow-amber-500/30">
+                            <i class="fa-solid fa-puzzle-piece"></i>
+                        </div>
+                        
+                        <div class="flex items-center gap-2 mb-3">
+                            <span class="inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-black uppercase tracking-wider">
+                                النَّشاط الأَوَّل
+                            </span>
+                        </div>
+                        
+                        <h2 class="text-2xl sm:text-3xl font-black text-slate-800 mb-6 leading-relaxed">
+                            طابِق البِطاقات.
+                        </h2>
+                        
+                        <div class="w-full py-4 sm:py-5 rounded-xl bg-slate-100 text-slate-700 font-black text-2xl sm:text-3xl group-hover:bg-amber-500 group-hover:text-white transition-colors duration-300 flex items-center justify-center gap-3 shadow-inner">
+                            <span>اِبْدَأْ</span>
+                            <i class="fa-solid fa-arrow-left text-xl sm:text-2xl transition-transform group-hover:-translate-x-2"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Activity 2 Card -->
+                <div onclick="switchView('e2')" class="game-card app-border bg-white p-6 sm:p-8 border-2 border-transparent hover:border-sky-400 flex flex-col items-center text-center group relative overflow-hidden animate-slide-up delay-300 cursor-pointer shadow-xl">
+                    <div class="absolute top-0 right-0 w-36 h-36 bg-gradient-to-br from-sky-100 to-blue-500/10 rounded-bl-full opacity-60 -mr-10 -mt-10 transition-transform group-hover:scale-125"></div>
+                    
+                    <div class="relative z-10 w-full flex flex-col items-center">
+                        <div class="icon-container w-22 h-22 sm:w-24 sm:h-24 rounded-2xl bg-gradient-to-br from-sky-500 via-blue-600 to-indigo-800 text-white flex items-center justify-center text-4xl sm:text-5xl shadow-lg mb-5 shadow-sky-500/30">
+                            <i class="fa-solid fa-book-open-reader"></i>
+                        </div>
+                        
+                        <div class="flex items-center gap-2 mb-3">
+                            <span class="inline-block px-3 py-1 rounded-full bg-sky-100 text-sky-800 text-xs font-black uppercase tracking-wider">
+                                النَّشاط الثّاني
+                            </span>
+                        </div>
+                        
+                        <h2 class="text-2xl sm:text-3xl font-black text-slate-800 mb-6 leading-relaxed">
+                            اِخْتَر الصّورَة ثُمَّ أَكْمِل الجُمْلَة.
+                        </h2>
+                        
+                        <div class="w-full py-4 sm:py-5 rounded-xl bg-slate-100 text-slate-700 font-black text-2xl sm:text-3xl group-hover:bg-sky-500 group-hover:text-white transition-colors duration-300 flex items-center justify-center gap-3 shadow-inner">
+                            <span>اِبْدَأْ</span>
+                            <i class="fa-solid fa-arrow-left text-xl sm:text-2xl transition-transform group-hover:-translate-x-2"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="view-e1" class="hidden min-h-screen flex flex-col justify-between relative z-10 bg-gradient-to-br from-slate-50 via-sky-50 to-indigo-50">
+        <header class="w-full bg-white/80 backdrop-blur-md border-b border-sky-100/80 py-3 px-4 sm:px-8 sticky top-0 z-30 shadow-sm">
+            <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center space-x-3 space-x-reverse">
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-sky-400 to-indigo-500 flex items-center justify-center text-3xl shadow-md shadow-sky-500/20 text-white font-bold">
+                        🧩
+                    </div>
+                    <div>
+                        <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-800">
+                            طابِق البِطاقات.
+                        </h1>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2 sm:gap-3 text-base sm:text-lg font-semibold flex-wrap">
+                    <div class="bg-gradient-to-r from-sky-500 to-indigo-600 text-white px-3.5 py-1.5 rounded-2xl flex items-center gap-1.5 shadow-sm font-bold text-sm sm:text-base">
+                        <span>📖</span>
+                        <span id="level-display">الصَّفْحَة ١ / ٢</span>
+                    </div>
+
+                    <div class="bg-white border border-sky-200/80 px-4 py-2 rounded-2xl flex items-center gap-2 shadow-sm">
+                        <span class="text-amber-500 text-xl">⏱️</span>
+                        <span id="timer-display" class="font-mono text-slate-700 font-bold text-lg sm:text-xl">٠٠:٠٠</span>
+                    </div>
+
+                    <div class="bg-white border border-sky-200/80 px-4 py-2 rounded-2xl flex items-center gap-2 shadow-sm">
+                        <span class="text-emerald-500 text-xl">🎯</span>
+                        <span id="moves-display" class="num-font text-slate-700 font-bold text-lg sm:text-xl">٠</span>
+                        <span class="text-xs sm:text-sm text-slate-400 font-normal">مُحاوِلَة</span>
+                    </div>
+
+                    <button onclick="toggleE1Fullscreen()" class="bg-white border border-sky-200/80 hover:bg-sky-50 active:scale-95 p-2.5 rounded-2xl transition flex items-center justify-center shadow-sm text-slate-600" title="ملء الشاشة">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-5h-4m4 0v4m0-4l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/>
+                        </svg>
+                    </button>
+
+                    <button onclick="switchView('menu')" class="bg-white border border-sky-200/80 hover:bg-sky-50 active:scale-95 p-2.5 rounded-2xl transition flex items-center justify-center shadow-sm text-slate-600" title="الرئيسية">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 00-1-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 00-1 1m-6 0h6"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-1 max-w-5xl w-full mx-auto p-4 sm:p-6 flex flex-col justify-center items-center">
+            <div id="game-grid" class="grid grid-cols-3 sm:grid-cols-4 gap-3 sm:gap-4 w-full max-w-4xl my-auto"></div>
+        </main>
+
+        <div id="win-modal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-md flex items-center justify-center p-4 z-50 opacity-0 pointer-events-none transition-opacity duration-300">
+            <div class="bg-white border border-sky-100 rounded-3xl p-6 sm:p-8 max-w-sm sm:max-w-md w-full text-center shadow-2xl transform scale-95 transition-transform duration-300" id="win-modal-content">
+                <div class="text-7xl mb-3 animate-bounce">🏆</div>
+                <h2 id="win-title" class="text-3xl font-extrabold text-emerald-600 mb-2">أَحْسَنْت!</h2>
+                <p id="win-subtitle" class="text-slate-600 text-base sm:text-lg mb-6 font-semibold"></p>
+
+                <div class="bg-slate-50 rounded-2xl p-5 mb-8 grid grid-cols-2 gap-4 text-right border border-slate-100">
+                    <div class="bg-white p-4 rounded-xl border border-sky-100 shadow-sm">
+                        <span class="text-sm font-semibold text-slate-400 block mb-1">الزَّمَن المُسْتَغْرَق</span>
+                        <span id="final-time" class="text-xl sm:text-2xl font-black text-sky-600 font-mono">٠٠:٠٠</span>
+                    </div>
+                    <div class="bg-white p-4 rounded-xl border border-sky-100 shadow-sm">
+                        <span class="text-sm font-semibold text-slate-400 block mb-1">عَدَد المُحاوِلات</span>
+                        <span id="final-moves" class="text-xl sm:text-2xl font-black text-amber-500 font-mono">٠</span>
+                    </div>
+                </div>
+
+                <div class="flex flex-col gap-3">
+                    <button onclick="initGame(currentLevel)" class="w-full bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-extrabold py-3.5 sm:py-4 px-6 rounded-2xl shadow-lg shadow-emerald-500/25 transition transform active:scale-95 text-lg sm:text-xl flex items-center justify-center gap-2">
+                        <span>اِلْعَبْ مَرَّةً أُخْرى 🔄</span>
+                    </button>
+                    <button id="next-btn" onclick="goToNextLevel()" class="w-full bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-600 hover:to-indigo-700 text-white font-extrabold py-3.5 sm:py-4 px-6 rounded-2xl shadow-lg shadow-sky-500/25 transition transform active:scale-95 text-lg sm:text-xl flex items-center justify-center gap-2">
+                        <span id="next-btn-text">التّالي ➡️</span>
+                    </button>
+                    <!-- Sonuç Ekranı Ana Ekrana Dönüş Butonu -->
+                    <button onclick="switchView('menu')" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold py-3 px-6 rounded-2xl transition transform active:scale-95 text-lg flex items-center justify-center gap-2 border border-slate-200">
+                        <i class="fa-solid fa-house"></i>
+                        <span>الصَّفْحَة الرَّئيسِيَّة</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="view-e2" class="hidden min-h-screen flex flex-col justify-between relative z-10 bg-gradient-to-br from-slate-50 via-teal-50/20 to-slate-100 overflow-hidden">
+        <div id="app" class="w-screen h-screen flex flex-col justify-between overflow-hidden">
+            
+            <header class="w-full px-6 py-4 flex items-center justify-between z-10 shrink-0 border-b border-slate-200/50 bg-white/40 backdrop-blur-md">
+                <div class="flex items-center gap-3">
+                    <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-teal-500 text-white font-bold text-lg shadow-sm font-arabic">
+                        <i class="fa-solid fa-route"></i>
+                    </span>
+                    <button onclick="switchView('menu')" class="bg-white border border-teal-200/80 hover:bg-teal-50 active:scale-95 p-2 rounded-2xl transition flex items-center justify-center shadow-sm text-slate-600" title="الرئيسية">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 00-1-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 00-1 1m-6 0h6"/>
+                        </svg>
+                    </button>
+                </div>
+                
+                <div class="w-1/3 max-w-md bg-white/80 h-3.5 rounded-full overflow-hidden p-0.5 shadow-inner border border-teal-100">
+                    <div class="bg-gradient-to-l from-teal-400 via-sky-400 to-purple-400 h-full rounded-full transition-all duration-700"
+                         :style="{ width: (currentStep / 4) * 100 + '%' }"></div>
+                </div>
+
+                <div class="font-arabic font-bold text-teal-700 text-xl tracking-wider num-font">
+                    {{ toArabicNumerals(currentStep) }} / {{ toArabicNumerals(4) }}
+                </div>
+            </header>
+
+            <main class="flex-1 w-full relative overflow-hidden flex items-center">
+                <div id="scroll-track" class="horizontal-scroll flex flex-row gap-8 overflow-x-auto snap-x snap-mandatory px-6 md:px-16 py-4 items-center w-full h-full scroll-smooth">
+                    
+                    <template v-for="stepNum in 4" :key="stepNum">
+                        
+                        <section v-if="currentStep >= stepNum" 
+                                 :id="'step-' + stepNum"
+                                 class="snap-center shrink-0 w-[92vw] md:w-[840px] max-h-[88vh] bg-white rounded-[2.5rem] p-5 md:p-8 shadow-xl border border-slate-100 relative transition-all duration-500 flex flex-col justify-between overflow-y-auto"
+                                 :class="{ 'ring-4 ring-teal-300 shadow-teal-100/50 scale-100': activeQuizStep === stepNum || currentStep === stepNum && activeQuizStep === -1, 'opacity-75 scale-95': currentStep > stepNum }">
+                            
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="w-12 h-12 rounded-2xl bg-teal-500 text-white font-extrabold flex items-center justify-center text-2xl shadow-md font-arabic num-font">
+                                    {{ toArabicNumerals(stepNum) }}
+                                </span>
+                                <span class="text-2xl font-bold text-slate-500 font-arabic">{{ stepTitles[stepNum] }}</span>
+                            </div>
+
+                            <div class="font-arabic text-3xl md:text-5xl text-slate-800 font-bold my-2 text-center bg-teal-50/50 p-5 rounded-3xl border-2 border-dashed border-teal-200/80 leading-relaxed shadow-inner">
+                                {{ sentenceTemplates[stepNum] }}
+                            </div>
+
+                            <div class="flex flex-row justify-center gap-4 sm:gap-6 my-3">
+                                <button v-for="(choiceData, choiceKey) in stepChoices[stepNum]" 
+                                        :key="choiceKey"
+                                        @click="makeChoice(stepNum, choiceKey)"
+                                        :disabled="(currentStep > stepNum && choices[stepNum] !== choiceKey) || isProcessingWrong"
+                                        class="flex flex-col items-center gap-2 p-3 md:p-4 rounded-3xl transition-all duration-300 w-1/2 relative group"
+                                        :class="getChoiceClass(stepNum, choiceKey)">
+                                    
+                                    <div class="bg-white w-40 h-40 sm:w-52 sm:h-52 md:w-64 md:h-64 rounded-2xl p-2 flex items-center justify-center border-2 border-slate-100 shadow-sm group-hover:scale-105 transition-transform duration-300 overflow-hidden">
+                                        <img :src="choiceData.img" 
+                                             :alt="choiceKey" 
+                                             class="w-full h-full object-contain rounded-xl transition-transform duration-300 group-hover:scale-110"
+                                             @error="handleImageError($event, stepNum, choiceKey)">
+                                    </div>
+                                    
+                                    <i v-if="choices[stepNum] === choiceKey" class="fa-solid fa-circle-check text-white text-2xl absolute top-3 right-3 bg-emerald-500 rounded-full shadow-lg"></i>
+                                </button>
+                            </div>
+
+                            <transition name="slide">
+                                <div v-if="activeQuizStep === stepNum" class="mt-2 pt-3 border-t-2 border-slate-100">
+                                    <div class="flex items-center justify-center gap-2 text-teal-600 font-bold mb-3 font-arabic text-xl md:text-2xl">
+                                        <i class="fa-solid fa-hand-point-down animate-bounce text-2xl"></i> 
+                                        <span>أَكْمِل الجُمْلَة.</span>
+                                    </div>
+
+                                    <div class="grid grid-cols-3 gap-3 justify-center">
+                                        <button v-for="(opt, idx) in getQuizOptions(stepNum)" 
+                                                :key="idx"
+                                                @click="answerQuiz(stepNum, idx)"
+                                                :disabled="isProcessingWrong"
+                                                class="p-4 md:p-6 rounded-2xl font-arabic text-3xl md:text-4xl font-bold border-2 transition-all text-center shadow-sm hover:shadow-lg hover:scale-105 active:scale-95"
+                                                :class="getOptionBtnClass(stepNum, idx, opt)">
+                                            {{ opt.text }}
+                                        </button>
+                                    </div>
+                                </div>
+                            </transition>
+
+                            <div v-if="currentStep > stepNum" class="mt-3 p-4 bg-emerald-50 rounded-2xl border border-emerald-200 text-center font-arabic text-2xl md:text-3xl text-emerald-800 font-bold">
+                                {{ quizAnswers[stepNum] }} <i class="fa-solid fa-circle-check text-emerald-500 ml-2"></i>
+                            </div>
+                        </section>
+
+                        <div v-if="currentStep > stepNum && stepNum < 4" 
+                             class="snap-center shrink-0 text-5xl text-teal-400 px-2 hidden md:block">
+                            <i class="fa-solid fa-arrow-left animate-pulse"></i>
+                        </div>
+
+                    </template>
+
+                    <!-- Activity 2 Final Result Card with Home Return Button -->
+                    <section v-if="isCompleted" id="step-final" class="snap-center shrink-0 w-[92vw] md:w-[780px] max-h-[82vh] bg-gradient-to-br from-white to-teal-50 rounded-[2.5rem] p-8 shadow-2xl border-4 border-white relative text-center flex flex-col justify-between overflow-y-auto">
+                        <div class="text-6xl text-amber-400 my-2 drop-shadow-lg animate-bounce">🏆</div>
+                        <h2 class="text-3xl md:text-4xl font-bold text-slate-800 font-arabic my-2">مُمْتاز! القِصَّة الكامِلَة:</h2>
+                        
+                        <div class="bg-white p-6 md:p-8 rounded-3xl shadow-inner border border-teal-100 my-4">
+                            <p class="font-arabic text-3xl md:text-4xl text-slate-800 leading-[3.0] py-2">
+                                {{ generatedStoryArabic }}
+                            </p>
+                        </div>
+
+                        <div class="flex flex-row flex-wrap justify-center gap-4 my-2">
+                            <button @click="resetActivity" class="px-8 py-4 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xl transition shadow-lg flex items-center gap-3 font-arabic active:scale-95">
+                                <i class="fa-solid fa-rotate-right text-2xl"></i> أَعِدْ
+                            </button>
+                            <button @click="goToHome" class="px-8 py-4 rounded-2xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-xl transition shadow-lg flex items-center gap-3 font-arabic active:scale-95">
+                                <i class="fa-solid fa-house text-2xl"></i> الصَّفْحَة الرَّئيسِيَّة
+                            </button>
+                        </div>
+                    </section>
+
+                </div>
+            </main>
+
+            <div v-if="toastMessage" 
+                 class="fixed bottom-6 left-1/2 -translate-x-1/2 px-8 py-3 rounded-full shadow-2xl text-white font-bold flex items-center gap-3 transition-all transform animate-bounce z-50 font-arabic text-xl md:text-2xl"
+                 :class="toastSuccess ? 'bg-emerald-500' : 'bg-rose-500'">
+                <i class="fa-solid text-2xl" :class="toastSuccess ? 'fa-face-smile' : 'fa-face-sad-tear'"></i>
+                <span>{{ toastMessage }}</span>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        let vueAppInstance = null;
+        let activeAudio = null;
+
+        function playAudioFile(filename) {
+            try {
+                if (activeAudio) {
+                    activeAudio.pause();
+                    activeAudio.currentTime = 0;
+                }
+                activeAudio = new Audio(filename);
+                activeAudio.play().catch(function(err) {
+                    console.log("Audio play deferred or blocked:", err);
+                });
+            } catch (e) {
+                console.log("Audio file error:", e);
+            }
+        }
+
+        function enterFullscreenMode() {
+            try {
+                const elem = document.documentElement;
+                if (!document.fullscreenElement && !document.webkitFullscreenElement && !document.msFullscreenElement) {
+                    if (elem.requestFullscreen) {
+                        elem.requestFullscreen().catch(function() {});
+                    } else if (elem.webkitRequestFullscreen) {
+                        elem.webkitRequestFullscreen();
+                    } else if (elem.msRequestFullscreen) {
+                        elem.msRequestFullscreen();
+                    }
+                }
+            } catch (err) {
+                console.log("Fullscreen error:", err);
+            }
+        }
+
+        function exitFullscreenMode() {
+            try {
+                if (document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement) {
+                    if (document.exitFullscreen) {
+                        document.exitFullscreen().catch(function() {});
+                    } else if (document.webkitExitFullscreen) {
+                        document.webkitExitFullscreen();
+                    } else if (document.msExitFullscreen) {
+                        document.msExitFullscreen();
+                    }
+                }
+            } catch (err) {
+                console.log("Exit fullscreen error:", err);
+            }
+        }
+
+        function switchView(viewName) {
+            document.getElementById('view-menu').classList.add('hidden');
+            document.getElementById('view-e1').classList.add('hidden');
+            document.getElementById('view-e2').classList.add('hidden');
+
+            if (viewName === 'menu') {
+                document.getElementById('view-menu').classList.remove('hidden');
+                if (activeAudio) {
+                    activeAudio.pause();
+                    activeAudio.currentTime = 0;
+                }
+                stopTimer();
+                exitFullscreenMode();
+            } else if (viewName === 'e1') {
+                document.getElementById('view-e1').classList.remove('hidden');
+                playAudioFile('y1.mp3');
+                enterFullscreenMode();
+                initGame(1);
+            } else if (viewName === 'e2') {
+                document.getElementById('view-e2').classList.remove('hidden');
+                playAudioFile('y2.mp3');
+                stopTimer();
+                enterFullscreenMode();
+                if (vueAppInstance && typeof vueAppInstance.resetActivity === 'function') {
+                    vueAppInstance.resetActivity();
+                }
+            }
+        }
+
+        function toggleE1Fullscreen() {
+            if (!document.fullscreenElement && !document.webkitFullscreenElement && !document.msFullscreenElement) {
+                enterFullscreenMode();
+            } else {
+                exitFullscreenMode();
+            }
+        }
+
+        function toArabicDigits(numStr) {
+            const arabicDigits = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+            return numStr.toString().replace(/\d/g, function(d) { return arabicDigits[parseInt(d)]; });
+        }
+
+        const level1Pairs = [
+            { id: 1, text: "اِسْتَيْقَظَ مُبَكِّرًا.", image: "1.jpg", fallbackIcon: "🌅" },
+            { id: 2, text: "تَناوَلَ الفَطور.", image: "2.jpg", fallbackIcon: "🍳" },
+            { id: 3, text: "ساعَدَ أُمَّه.", image: "3.jpg", fallbackIcon: "🤝" },
+            { id: 4, text: "ذَهَبَ إِلى المَسْجِد.", image: "4.jpg", fallbackIcon: "🕌" },
+            { id: 5, text: "قَرَأَ الكِتاب.", image: "5.jpg", fallbackIcon: "📖" },
+            { id: 6, text: "نامَ.", image: "6.jpg", fallbackIcon: "🛌" }
+        ];
+
+        const level2Pairs = [
+            { id: 7, text: "خَرَجَتْ مِن البَيْت.", image: "7.jpg", fallbackIcon: "🧼" },
+            { id: 8, text: "ذَهَبَتْ إِلى المَدْرَسَة.", image: "8.jpg", fallbackIcon: "🪥" },
+            { id: 9, text: "تَعَلَّمَتْ العَرَبِيَّة.", image: "9.jpg", fallbackIcon: "👕" },
+            { id: 10, text: "لَعِبَتْ مَع صَديقاتِها.", image: "10.jpg", fallbackIcon: "🏫" },
+            { id: 11, text: "رَجَعَتْ إِلى البَيْت.", image: "11.jpg", fallbackIcon: "✍️" },
+            { id: 12, text: "ساعَدَتْ أُمَّها.", image: "12.jpg", fallbackIcon: "⚽" }
+        ];
+
+        let currentLevel = 1;
+        let cardsData = [];
+        let flippedCards = [];
+        let matchedCount = 0;
+        let moves = 0;
+        let timerSeconds = 0;
+        let timerInterval = null;
+        let isLockBoard = false;
+
+        let audioCtx = null;
+
+        function playSound(type) {
+            try {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                const now = audioCtx.currentTime;
+
+                if (type === 'flip') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(320, now);
+                    osc.frequency.exponentialRampToValueAtTime(520, now + 0.08);
+                    gain.gain.setValueAtTime(0.12, now);
+                    gain.gain.linearRampToValueAtTime(0.01, now + 0.08);
+                    osc.start(now);
+                    osc.stop(now + 0.08);
+                } else if (type === 'match') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(523.25, now);
+                    osc.frequency.setValueAtTime(659.25, now + 0.1);
+                    osc.frequency.setValueAtTime(783.99, now + 0.2);
+                    gain.gain.setValueAtTime(0.18, now);
+                    gain.gain.linearRampToValueAtTime(0.01, now + 0.35);
+                    osc.start(now);
+                    osc.stop(now + 0.35);
+                } else if (type === 'wrong') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(240, now);
+                    osc.frequency.setValueAtTime(190, now + 0.12);
+                    gain.gain.setValueAtTime(0.12, now);
+                    gain.gain.linearRampToValueAtTime(0.01, now + 0.25);
+                    osc.start(now);
+                    osc.stop(now + 0.25);
+                } else if (type === 'win') {
+                    [523.25, 659.25, 783.99, 1046.50].forEach(function(freq, idx) {
+                        const winOsc = audioCtx.createOscillator();
+                        const winGain = audioCtx.createGain();
+                        winOsc.connect(winGain);
+                        winGain.connect(audioCtx.destination);
+                        winOsc.type = 'triangle';
+                        winOsc.frequency.setValueAtTime(freq, now + idx * 0.12);
+                        winGain.gain.setValueAtTime(0.2, now + idx * 0.12);
+                        winGain.gain.linearRampToValueAtTime(0.01, now + idx * 0.12 + 0.3);
+                        winOsc.start(now + idx * 0.12);
+                        winOsc.stop(now + idx * 0.12 + 0.3);
+                    });
+                }
+            } catch (e) {
+                console.log("Audio error:", e);
+            }
+        }
+
+        function startTimer() {
+            stopTimer();
+            timerSeconds = 0;
+            updateTimerDisplay();
+            timerInterval = setInterval(function() {
+                timerSeconds++;
+                updateTimerDisplay();
+            }, 1000);
+        }
+
+        function stopTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+        }
+
+        function updateTimerDisplay() {
+            const mins = Math.floor(timerSeconds / 60).toString().padStart(2, '0');
+            const secs = (timerSeconds % 60).toString().padStart(2, '0');
+            const elem = document.getElementById('timer-display');
+            if (elem) {
+                elem.innerText = toArabicDigits(`${mins}:${secs}`);
+            }
+        }
+
+        function shuffle(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function initGame(level = 1) {
+            currentLevel = level;
+            stopTimer();
+            moves = 0;
+            matchedCount = 0;
+            flippedCards = [];
+            isLockBoard = false;
+
+            document.getElementById('level-display').innerText = `الصَّفْحَة ${toArabicDigits(currentLevel)} / ٢`;
+            document.getElementById('moves-display').innerText = toArabicDigits(0);
+            
+            const winModal = document.getElementById('win-modal');
+            winModal.classList.add('opacity-0', 'pointer-events-none');
+            document.getElementById('win-modal-content').classList.remove('scale-100');
+
+            const activePairs = (currentLevel === 1) ? level1Pairs : level2Pairs;
+
+            const deck = [];
+            activePairs.forEach(function(pair) {
+                deck.push({
+                    pairId: pair.id,
+                    type: 'visual',
+                    image: pair.image,
+                    fallbackIcon: pair.fallbackIcon
+                });
+                deck.push({
+                    pairId: pair.id,
+                    type: 'text',
+                    text: pair.text
+                });
+            });
+
+            cardsData = shuffle(deck);
+            renderGrid();
+            startTimer();
+        }
+
+        function renderGrid() {
+            const grid = document.getElementById('game-grid');
+            grid.innerHTML = '';
+
+            cardsData.forEach(function(card, index) {
+                const cardEl = document.createElement('div');
+                cardEl.className = 'card-perspective aspect-[4/3] sm:aspect-square cursor-pointer select-none';
+                cardEl.setAttribute('data-index', index);
+                cardEl.onclick = function() { handleCardClick(index); };
+
+                let cardBackHTML = '';
+                if (card.type === 'visual') {
+                    cardBackHTML = `
+                        <div class="card-back bg-white p-1.5 flex flex-col items-center justify-center shadow-lg border-2 border-sky-400">
+                            <img src="${card.image}" 
+                                 onerror="this.onerror=null; this.parentNode.innerHTML='<div class=\\'flex flex-col items-center justify-center h-full w-full bg-sky-50 rounded-xl\\'><span class=\\'text-5xl sm:text-6xl mb-1\\'>${card.fallbackIcon}</span><span class=\\'text-xs sm:text-sm font-bold text-sky-700 bg-sky-100 px-2.5 py-0.5 rounded-full\\'>صورة ${toArabicDigits(card.pairId)}</span></div>';"
+                                 class="w-full h-full object-cover rounded-xl" 
+                                 alt="صورة ${toArabicDigits(card.pairId)}">
+                        </div>
+                    `;
+                } else {
+                    cardBackHTML = `
+                        <div class="card-back bg-gradient-to-br from-amber-50 to-orange-50 p-2 sm:p-3 flex items-center justify-center text-center shadow-lg border-2 border-amber-300">
+                            <p class="font-arakom text-xl sm:text-3xl lg:text-4xl font-extrabold text-amber-950 leading-snug tracking-wide">${card.text}</p>
+                        </div>
+                    `;
+                }
+
+                cardEl.innerHTML = `
+                    <div class="card-inner h-full w-full" id="card-inner-${index}">
+                        <div class="card-front bg-white hover:bg-sky-50 border-2 border-sky-200/90 rounded-2xl flex flex-col items-center justify-center shadow-md transition-all group">
+                            <div class="w-12 h-12 rounded-full bg-sky-100 border border-sky-200 flex items-center justify-center text-sky-600 group-hover:scale-110 transition-transform shadow-inner">
+                                <span class="text-2xl sm:text-3xl font-black">؟</span>
+                            </div>
+                        </div>
+                        ${cardBackHTML}
+                    </div>
+                `;
+
+                grid.appendChild(cardEl);
+            });
+        }
+
+        function handleCardClick(index) {
+            if (isLockBoard) return;
+            const cardInner = document.getElementById(`card-inner-${index}`);
+            const cardContainer = cardInner.parentElement;
+
+            if (cardContainer.classList.contains('flipped') || flippedCards.includes(index)) {
+                return;
+            }
+
+            playSound('flip');
+            cardContainer.classList.add('flipped');
+            flippedCards.push(index);
+
+            if (flippedCards.length === 2) {
+                moves++;
+                document.getElementById('moves-display').innerText = toArabicDigits(moves);
+                checkMatch();
+            }
+        }
+
+        function checkMatch() {
+            isLockBoard = true;
+            const idx1 = flippedCards[0];
+            const idx2 = flippedCards[1];
+            const card1 = cardsData[idx1];
+            const card2 = cardsData[idx2];
+
+            const isMatch = (card1.pairId === card2.pairId) && (card1.type !== card2.type);
+
+            if (isMatch) {
+                playSound('match');
+                const inner1 = document.getElementById(`card-inner-${idx1}`);
+                const inner2 = document.getElementById(`card-inner-${idx2}`);
+                
+                const cardEl1 = inner1.parentElement;
+                const cardEl2 = inner2.parentElement;
+                
+                cardEl1.classList.add('flipped', 'matched');
+                cardEl2.classList.add('flipped', 'matched');
+                inner1.classList.add('matched-anim');
+                inner2.classList.add('matched-anim');
+
+                flippedCards = [];
+                matchedCount++;
+                isLockBoard = false;
+
+                if (matchedCount === level1Pairs.length) {
+                    stopTimer();
+                    setTimeout(showWinModal, 600);
+                }
+            } else {
+                playSound('wrong');
+                setTimeout(function() {
+                    const cardEl1 = document.getElementById(`card-inner-${idx1}`).parentElement;
+                    const cardEl2 = document.getElementById(`card-inner-${idx2}`).parentElement;
+                    cardEl1.classList.remove('flipped');
+                    cardEl2.classList.remove('flipped');
+                    flippedCards = [];
+                    isLockBoard = false;
+                }, 1000);
+            }
+        }
+
+        function showWinModal() {
+            playSound('win');
+            
+            // Sonuç sayfasına gelindiğinde otomatik olarak tam ekrandan çık
+            exitFullscreenMode();
+
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 120,
+                    spread: 80,
+                    origin: { y: 0.6 }
+                });
+            }
+
+            document.getElementById('final-time').innerText = document.getElementById('timer-display').innerText;
+            document.getElementById('final-moves').innerText = toArabicDigits(moves);
+
+            const nextBtnText = document.getElementById('next-btn-text');
+            const winTitle = document.getElementById('win-title');
+            const winSubtitle = document.getElementById('win-subtitle');
+
+            if (currentLevel === 1) {
+                winTitle.innerText = "أَحْسَنْت!";
+                winSubtitle.innerText = "";
+                nextBtnText.innerText = "التَّالي (الصَّفْحَة ٢) ➡️";
+            } else {
+                winTitle.innerText = "مُمتاز! 🌟";
+                winSubtitle.innerText = "";
+                nextBtnText.innerText = " الصَّفْحَة الأولى ⏪";
+            }
+
+            const modal = document.getElementById('win-modal');
+            const content = document.getElementById('win-modal-content');
+            
+            modal.classList.remove('opacity-0', 'pointer-events-none');
+            content.classList.remove('scale-95');
+            content.classList.add('scale-100');
+        }
+
+        function goToNextLevel() {
+            enterFullscreenMode();
+            if (currentLevel === 1) {
+                initGame(2);
+            } else {
+                initGame(1);
+            }
+        }
+
+        const { createApp, ref, computed, nextTick } = Vue;
+
+        const vueApp = createApp({
+            setup() {
+                const currentStep = ref(1);
+                const activeQuizStep = ref(-1);
+                const choices = ref({});
+                const quizAnswers = ref({});
+                const toastMessage = ref('');
+                const toastSuccess = ref(true);
+                const isCompleted = ref(false);
+
+                const wrongAttempts = ref({});
+                const selectedWrongIdx = ref(null);
+                const revealedCorrectIdx = ref(null);
+                const isProcessingWrong = ref(false);
+                const shuffledOptions = ref({});
+
+                const shuffleArray = function(array) {
+                    const arr = [...array];
+                    for (let i = arr.length - 1; i > 0; i--) {
+                        const j = Math.floor(Math.random() * (i + 1));
+                        [arr[i], arr[j]] = [arr[j], arr[i]];
+                    }
+                    return arr;
+                };
+
+                const toArabicNumerals = function(num) {
+                    const arabicDigits = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+                    return String(num).replace(/\d/g, function(digit) { return arabicDigits[digit]; });
+                };
+
+                const stepTitles = { 1: '', 2: '', 3: '', 4: '' };
+
+                const sentenceTemplates = {
+                    1: 'اِسْتَيْقَظْتُ مُبَكِّرًا، ثُمَّ . . . . . . .',
+                    2: 'بَعْد الفَطور ذَهَبْتُ . . . . . . . . . . .',
+                    3: 'بَعْد الرُّجوع . . . . . . . . . . .',
+                    4: 'قَبْل النَّوْم . . . . . . . . ، ثُمَّ نِمْتُ.'
+                };
+
+                const stepChoices = {
+                    1: { 'A': { img: '1a.jpg' }, 'B': { img: '1b.jpg' } },
+                    2: { 'A': { img: '2a.jpg' }, 'B': { img: '2b.jpg' } },
+                    3: { 'A': { img: '3a.jpg' }, 'B': { img: '3b.jpg' } },
+                    4: { 'A': { img: '4a.jpg' }, 'B': { img: '4b.jpg' } }
+                };
+
+                const handleImageError = function(event, stepNum, choiceKey) {
+                    const filename = `${stepNum}${choiceKey.toLowerCase()}.jpg`;
+                    event.target.onerror = null;
+                    event.target.src = `https://placehold.co/300x300/0d9488/ffffff?text=${filename}`;
+                };
+
+                const quizQuestions = {
+                    1: {
+                        'A': [
+                            { text: 'تَناوَلْتُ الفَطور', correct: true },
+                            { text: 'تَناوَلَ الفَطور', correct: false },
+                            { text: 'تَناوَلْنا الفَطور', correct: false }
+                        ],
+                        'B': [
+                            { text: 'غَسَلَ يَدَيْه', correct: false },
+                            { text: 'غَسَلْتُ يَدَيّ', correct: true },
+                            { text: 'غَسَلَتْ يَدَيْها', correct: false }
+                        ]
+                    },
+                    2: {
+                        'A': [
+                            { text: 'إِلى المَسْجِد مَع أَبي', correct: true },
+                            { text: 'إِلى القَرْيَة مَع أَبي', correct: false },
+                            { text: 'إِلى المَسْجِد مَع أُمّي', correct: false }
+                        ],
+                        'B': [
+                            { text: 'إِلى القَرْيَة مَع أُمّي', correct: true },
+                            { text: 'إِلى المَسْجِد مَع أُمّي', correct: false },
+                            { text: 'إِلى القَرْيَة مَع أَبي', correct: false }
+                        ]
+                    },
+                    3: {
+                        'A': [
+                            { text: 'طَبَخْتُ الطَّعام', correct: true },
+                            { text: 'طَبَخَتْ الطَّعام', correct: false },
+                            { text: 'طَبَخْنا الطَّعام', correct: false }
+                        ],
+                        'B': [
+                            { text: 'كَتَبْتِ واجِبَك', correct: false },
+                            { text: 'كَتَبْتُ واجِبي', correct: true },
+                            { text: 'كَتَبْنا واجِبَنا', correct: false }
+                        ]
+                    },
+                    4: {
+                        'A': [
+                            { text: 'قَرَأْتُ القُرْآن', correct: true },
+                            { text: 'قَرَأَ القُرْآن', correct: false },
+                            { text: 'قَرَأْتَ القُرْآن', correct: false }
+                        ],
+                        'B': [
+                            { text: 'نَظَّفَ أَسْنانَه', correct: false },
+                            { text: 'نَظَّفْتُ أَسْناني', correct: true },
+                            { text: 'نَظَّفَتْ أَسْنانَها', correct: false }
+                        ]
+                    }
+                };
+
+                const playE2Sound = function(type) {
+                    try {
+                        const AudioContext = window.AudioContext || window.webkitAudioContext;
+                        if (!AudioContext) return;
+                        const ctx = new AudioContext();
+                        
+                        if (type === 'correct') {
+                            const osc = ctx.createOscillator();
+                            const gain = ctx.createGain();
+                            osc.type = 'sine';
+                            osc.frequency.setValueAtTime(523.25, ctx.currentTime);
+                            osc.frequency.exponentialRampToValueAtTime(659.25, ctx.currentTime + 0.15);
+                            osc.frequency.exponentialRampToValueAtTime(783.99, ctx.currentTime + 0.3);
+                            gain.gain.setValueAtTime(0.3, ctx.currentTime);
+                            gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.35);
+                            osc.connect(gain);
+                            gain.connect(ctx.destination);
+                            osc.start();
+                            osc.stop(ctx.currentTime + 0.35);
+                        } else if (type === 'wrong') {
+                            const osc = ctx.createOscillator();
+                            const gain = ctx.createGain();
+                            osc.type = 'sawtooth';
+                            osc.frequency.setValueAtTime(220, ctx.currentTime);
+                            osc.frequency.exponentialRampToValueAtTime(130, ctx.currentTime + 0.3);
+                            gain.gain.setValueAtTime(0.35, ctx.currentTime);
+                            gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.35);
+                            osc.connect(gain);
+                            gain.connect(ctx.destination);
+                            osc.start();
+                            osc.stop(ctx.currentTime + 0.35);
+                        }
+                    } catch (e) {
+                        console.log('Audio Context error:', e);
+                    }
+                };
+
+                const scrollToStep = function(stepId) {
+                    nextTick(function() {
+                        const el = document.getElementById(stepId);
+                        if (el) {
+                            el.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+                        }
+                    });
+                };
+
+                const makeChoice = function(step, option) {
+                    choices.value[step] = option;
+                    activeQuizStep.value = step;
+                    selectedWrongIdx.value = null;
+                    revealedCorrectIdx.value = null;
+                    shuffledOptions.value[step] = shuffleArray(quizQuestions[step][option]);
+                };
+
+                const getQuizOptions = function(step) {
+                    return shuffledOptions.value[step] || [];
+                };
+
+                const answerQuiz = function(step, optionIdx) {
+                    if (isProcessingWrong.value) return;
+
+                    const optionsList = shuffledOptions.value[step] || [];
+                    const selectedOption = optionsList[optionIdx];
+                    if (!selectedOption) return;
+
+                    if (selectedOption.correct) {
+                        playE2Sound('correct');
+                        revealedCorrectIdx.value = optionIdx;
+                        selectedWrongIdx.value = null;
+                        showToast('أَحْسَنْت!', true);
+                        quizAnswers.value[step] = selectedOption.text;
+
+                        setTimeout(function() {
+                            activeQuizStep.value = -1;
+                            revealedCorrectIdx.value = null;
+
+                            if (step < 4) {
+                                currentStep.value = step + 1;
+                                scrollToStep('step-' + (step + 1));
+                            } else {
+                                isCompleted.value = true;
+                                // 2. Aktivite bittiğinde otomatik tam ekrandan çık
+                                exitFullscreenMode();
+                                triggerConfetti();
+                                scrollToStep('step-final');
+                            }
+                        }, 800);
+
+                    } else {
+                        playE2Sound('wrong');
+                        selectedWrongIdx.value = optionIdx;
+                        wrongAttempts.value[step] = (wrongAttempts.value[step] || 0) + 1;
+
+                        if (wrongAttempts.value[step] === 1) {
+                            showToast('خَطَأَ! حاوِلْ مَرَّةً أُخْرى', false);
+                            setTimeout(function() {
+                                selectedWrongIdx.value = null;
+                            }, 1200);
+                        } else {
+                            isProcessingWrong.value = true;
+                            
+                            const correctIdx = optionsList.findIndex(function(o) { return o.correct; });
+                            revealedCorrectIdx.value = correctIdx;
+
+                            const correctText = optionsList[correctIdx].text;
+                            showToast(`الإِجابَة الصَّحيحَة: ${correctText}`, false);
+
+                            quizAnswers.value[step] = correctText;
+
+                            setTimeout(function() {
+                                activeQuizStep.value = -1;
+                                selectedWrongIdx.value = null;
+                                revealedCorrectIdx.value = null;
+                                isProcessingWrong.value = false;
+
+                                if (step < 4) {
+                                    currentStep.value = step + 1;
+                                    scrollToStep('step-' + (step + 1));
+                                } else {
+                                    isCompleted.value = true;
+                                    // 2. Aktivite bittiğinde otomatik tam ekrandan çık
+                                    exitFullscreenMode();
+                                    triggerConfetti();
+                                    scrollToStep('step-final');
+                                }
+                            }, 2000);
+                        }
+                    }
+                };
+
+                const getOptionBtnClass = function(step, idx, opt) {
+                    if (revealedCorrectIdx.value === idx) {
+                        return 'bg-emerald-500 border-emerald-600 text-white shadow-lg animate-correct';
+                    }
+                    if (selectedWrongIdx.value === idx) {
+                        return 'bg-rose-500 border-rose-600 text-white animate-shake';
+                    }
+                    return 'bg-slate-50 border-slate-200 text-slate-800 hover:bg-teal-500 hover:border-teal-500 hover:text-white';
+                };
+
+                const getChoiceClass = function(step, option) {
+                    const isSelected = choices.value[step] === option;
+                    const isDisabled = currentStep.value > step && !isSelected;
+
+                    if (isSelected) {
+                        return 'bg-gradient-to-br from-teal-400 to-emerald-400 scale-105 shadow-xl shadow-teal-200/50';
+                    }
+                    if (isDisabled) {
+                        return 'bg-slate-100 opacity-30 grayscale cursor-not-allowed';
+                    }
+                    return 'bg-slate-50 hover:bg-slate-100 border-2 border-slate-200 cursor-pointer';
+                };
+
+                const showToast = function(msg, success) {
+                    toastMessage.value = msg;
+                    toastSuccess.value = success;
+                    setTimeout(function() {
+                        toastMessage.value = '';
+                    }, 2800);
+                };
+
+                const generatedStoryArabic = computed(function() {
+                    const s1 = quizAnswers.value[1] || '';
+                    const s2 = quizAnswers.value[2] || '';
+                    const s3 = quizAnswers.value[3] || '';
+                    const s4 = quizAnswers.value[4] || '';
+
+                    return `اِسْتَيْقَظْتُ مُبَكِّرًا، ثُمَّ ${s1}. بَعْد الفَطور ذَهَبْتُ ${s2}. بَعْد الرُّجوع ${s3}. قَبْل النَّوْمِ ${s4}، ثُمَّ نِمْتُ.`;
+                });
+
+                const triggerConfetti = function() {
+                    if (typeof confetti === 'function') {
+                        confetti({
+                            particleCount: 150,
+                            spread: 90,
+                            origin: { y: 0.5 },
+                            colors: ['#2DD4BF', '#38BDF8', '#FBBF24']
+                        });
+                    }
+                };
+
+                const resetActivity = function() {
+                    enterFullscreenMode();
+                    currentStep.value = 1;
+                    activeQuizStep.value = -1;
+                    choices.value = {};
+                    quizAnswers.value = {};
+                    wrongAttempts.value = {};
+                    selectedWrongIdx.value = null;
+                    revealedCorrectIdx.value = null;
+                    isProcessingWrong.value = false;
+                    isCompleted.value = false;
+                    shuffledOptions.value = {};
+                    scrollToStep('step-1');
+                };
+
+                const goToHome = function() {
+                    switchView('menu');
+                };
+
+                return {
+                    currentStep,
+                    activeQuizStep,
+                    choices,
+                    stepTitles,
+                    sentenceTemplates,
+                    stepChoices,
+                    toArabicNumerals,
+                    handleImageError,
+                    getQuizOptions,
+                    makeChoice,
+                    answerQuiz,
+                    getChoiceClass,
+                    getOptionBtnClass,
+                    quizAnswers,
+                    toastMessage,
+                    toastSuccess,
+                    isCompleted,
+                    generatedStoryArabic,
+                    resetActivity,
+                    goToHome,
+                    isProcessingWrong
+                };
+            }
+        });
+
+        window.onload = function() {
+            vueAppInstance = vueApp.mount('#app');
+        };
+    </script>
+</body>
+</html>

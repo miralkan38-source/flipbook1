@@ -1,0 +1,1630 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>بوابة الأنشطة التفاعلية</title>
+    
+    <!-- Load Tailwind CSS -->
+    <script src="../../vendor/tailwindcss.js"></script>
+    
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="../../vendor/fontawesome/css/all.min.css">
+    
+    <!-- Tone.js for Sound Effects -->
+    <script src="../../vendor/Tone.js"></script>
+
+    <!-- Canvas Confetti for Celebration Effects -->
+    <script src="../../vendor/confetti.min.js"></script>
+
+    <style>
+        @font-face {
+            font-family: 'Arakom';
+            src: local('Arakom'),
+                 url('arakom.woff2') format('woff2'),
+                 url('arakom.woff') format('woff'),
+                 url('arakom.ttf') format('truetype');
+            font-weight: normal;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        :root {
+            --paper: #fdfbf7;
+            --ink-black: #0a0a0a;
+        }
+
+        /* Enforce Arakom as the primary font */
+        body, button, input, div, span, h1, h2, h3, p {
+            font-family: 'Arakom', sans-serif;
+            user-select: none;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Enforce Arial specifically for numbers and counters */
+        .num-font,
+        #ninjaScoreValue,
+        #ninjaFinalScore,
+        #ninjaStatCorrect,
+        #truckScore,
+        #truckRoundDisplay,
+        #truckFinalScore,
+        #countdownNumber {
+            font-family: 'Arial', sans-serif !important;
+            font-feature-settings: "tnum";
+            font-variant-numeric: tabular-nums;
+        }
+
+        body {
+            background-color: #f1f5f9;
+            overflow-x: hidden;
+            margin: 0;
+            padding: 0;
+        }
+
+        .portal-bg {
+            background-image: 
+                radial-gradient(at 0% 0%, hsla(253,30%,75%,0.7) 0, transparent 50%), 
+                radial-gradient(at 50% 0%, hsla(210,60%,75%,0.7) 0, transparent 50%), 
+                radial-gradient(at 100% 0%, hsla(339,60%,75%,0.7) 0, transparent 50%);
+            background-size: 100% 350px;
+            background-repeat: no-repeat;
+        }
+
+        .bg-arabesque {
+            background-image: radial-gradient(rgba(99, 102, 241, 0.08) 2px, transparent 2px), radial-gradient(rgba(16, 185, 129, 0.08) 2px, transparent 2px);
+            background-size: 40px 40px;
+            background-position: 0 0, 20px 20px;
+        }
+
+        .game-card {
+            transition: all 0.35s cubic-bezier(0.25, 0.8, 0.25, 1);
+            transform-style: preserve-3d;
+        }
+        
+        .game-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 25px 30px -5px rgba(0, 0, 0, 0.12), 0 15px 15px -5px rgba(0, 0, 0, 0.04);
+        }
+
+        .game-card:active {
+            transform: translateY(-2px) scale(0.98);
+        }
+
+        .icon-container {
+            transition: transform 0.3s ease;
+        }
+        
+        .game-card:hover .icon-container {
+            transform: scale(1.12) rotate(-6deg);
+        }
+
+        @keyframes slideUpFade {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .animate-slide-up {
+            animation: slideUpFade 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            opacity: 0;
+        }
+
+        .delay-100 { animation-delay: 100ms; }
+        .delay-200 { animation-delay: 200ms; }
+        .delay-300 { animation-delay: 300ms; }
+        .app-border { border-radius: 1.75rem; }
+
+        .floating-letter {
+            position: absolute;
+            font-family: 'Arakom', sans-serif;
+            user-select: none;
+            pointer-events: none;
+            font-weight: bold;
+            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.05));
+            animation: floatAnim 9s ease-in-out infinite alternate;
+        }
+
+        @keyframes floatAnim {
+            0% { transform: translateY(0px) rotate(0deg) scale(1); }
+            50% { transform: translateY(-18px) rotate(6deg) scale(1.08); }
+            100% { transform: translateY(12px) rotate(-6deg) scale(0.95); }
+        }
+
+        /* Flash overlays for correct and incorrect answers */
+        .wrong-flash-overlay {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 999;
+            background: radial-gradient(circle, rgba(239, 68, 68, 0.25) 0%, rgba(220, 38, 38, 0.5) 100%);
+            opacity: 0;
+            transition: opacity 0.15s ease-out;
+        }
+        .wrong-flash-overlay.active { opacity: 1; }
+
+        .correct-flash-overlay {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 999;
+            background: radial-gradient(circle, rgba(34, 197, 94, 0.28) 0%, rgba(22, 163, 74, 0.52) 100%);
+            opacity: 0;
+            transition: opacity 0.15s ease-out;
+        }
+        .correct-flash-overlay.active { opacity: 1; }
+
+        .screen-shake {
+            animation: screenVibrate 0.4s cubic-bezier(.36,.07,.19,.97) both;
+        }
+
+        @keyframes screenVibrate {
+            10%, 90% { transform: translate3d(-4px, 0, 0); }
+            20%, 80% { transform: translate3d(5px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-7px, 0, 0); }
+            40%, 60% { transform: translate3d(7px, 0, 0); }
+        }
+
+        /* Activity 1 Styles */
+        .bg-ninja-pattern {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 0;
+            background: #f8fafc;
+        }
+
+        #ninjaHUD {
+            position: fixed;
+            top: 0; left: 0; width: 100%;
+            z-index: 500;
+            padding: 14px 20px;
+            background: linear-gradient(180deg, rgba(15, 23, 42, 0.95) 0%, rgba(15, 23, 42, 0.7) 70%, transparent 100%);
+        }
+
+        .hud-top-bar {
+            position: relative;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            direction: ltr;
+        }
+
+        .top-left-controls {
+            display: flex; gap: 10px;
+            align-items: center; flex-shrink: 0;
+            direction: ltr;
+        }
+
+        .hud-instruction {
+            font-size: 1.35rem; font-weight: 700;
+            color: #ffffff;
+            background: rgba(30, 41, 59, 0.85);
+            border-radius: 20px;
+            padding: 8px 24px;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+            text-align: center; white-space: nowrap;
+            direction: rtl;
+            position: absolute; left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .hud-btn {
+            width: 44px; height: 44px; flex-shrink: 0; padding: 0;
+            border-radius: 12px;
+            background: linear-gradient(135deg, rgba(51, 65, 85, 0.9), rgba(15, 23, 42, 0.95));
+            border: 2px solid #ffffff; color: #ffffff;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+        }
+
+        .hud-btn:hover {
+            transform: scale(1.08); background: #ffffff;
+            color: #0f172a; box-shadow: 0 0 15px rgba(255, 255, 255, 0.7);
+        }
+
+        .top-right-stats {
+            display: flex; align-items: center; gap: 24px; direction: rtl;
+        }
+
+        .hud-item { display: flex; align-items: center; gap: 8px; font-size: 1.3rem; color: #ffffff; }
+        .hud-value { font-weight: 800; font-size: 1.7rem; color: #ffffff; min-width: 45px; text-align: center; }
+
+        .hearts-container { display: flex; gap: 6px; }
+        .heart { font-size: 1.6rem; transition: all 0.3s ease; filter: drop-shadow(0 0 4px rgba(200, 0, 0, 0.5)); }
+        .heart.lost { opacity: 0.2; filter: grayscale(1); transform: scale(0.8); }
+
+        #pronounFrame {
+            position: absolute; top: 68px; left: 50%;
+            transform: translateX(-50%);
+            padding: 10px 45px;
+            background-color: #ffffff;
+            border: 3px solid #334155;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+            z-index: 120;
+            display: flex; flex-direction: column; align-items: center;
+        }
+
+        .target-word {
+            font-size: 4.2rem; font-weight: 800; color: #0f172a;
+            transition: all 0.3s ease;
+        }
+
+        #ninjaGameArea {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 10;
+        }
+
+        .word-block {
+            position: absolute; cursor: pointer; z-index: 60; white-space: nowrap;
+            transition: transform 0.15s ease;
+            will-change: left, top, transform;
+        }
+        .word-block:hover { transform: scale(1.08); z-index: 70; }
+
+        .word-block-inner {
+            position: relative; padding: 18px 42px; border-radius: 18px;
+            display: flex; align-items: center; justify-content: center;
+            border: 2px solid rgba(255, 255, 255, 0.95);
+            box-shadow: 0 10px 22px rgba(0, 0, 0, 0.07);
+            backdrop-filter: blur(4px); overflow: hidden; transition: all 0.2s ease;
+        }
+
+        .word-block[data-pronoun="ana"] .word-block-inner { background: #fecdd3; }
+        .word-block[data-pronoun="anta"] .word-block-inner { background: #bae6fd; }
+        .word-block[data-pronoun="anti"] .word-block-inner { background: #e9d5ff; }
+        .word-block[data-pronoun="huwa"] .word-block-inner { background: #a7f3d0; }
+        .word-block[data-pronoun="hiya"] .word-block-inner { background: #fed7aa; }
+        .word-block[data-pronoun="nahnu"] .word-block-inner { background: #99f6e4; }
+
+        .word-text {
+            position: relative; z-index: 2; font-size: 3.3rem; font-weight: 800; color: #000000 !important;
+        }
+
+        .ninja-wrong-shake {
+            animation: blockShake 0.45s ease-in-out !important;
+            border-color: #ef4444 !important;
+            box-shadow: 0 0 25px rgba(239, 68, 68, 0.6) !important;
+        }
+
+        @keyframes blockShake {
+            0%, 100% { transform: translateX(0) scale(1); }
+            20% { transform: translateX(-14px) rotate(-4deg) scale(0.95); }
+            40% { transform: translateX(14px) rotate(4deg) scale(0.95); }
+            60% { transform: translateX(-10px) rotate(-2deg); }
+            80% { transform: translateX(10px) rotate(2deg); }
+        }
+
+        #ninjaGameOverScreen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 600;
+            display: none; flex-direction: column; align-items: center; justify-content: center;
+            background: rgba(248, 250, 252, 0.96); backdrop-filter: blur(12px);
+        }
+
+        .pastel-result-card {
+            background: #ffffff;
+            border: 2px solid #e2e8f0;
+            border-radius: 28px;
+            padding: 40px 50px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+            text-align: center;
+            max-width: 450px;
+            width: 90%;
+        }
+
+        .game-over-title {
+            font-size: 3.2rem; font-weight: 800; color: #334155; margin-bottom: 12px;
+        }
+
+        .final-score { font-size: 1.5rem; color: #64748b; font-weight: 700; margin-bottom: 20px; }
+        .final-score-value {
+            font-size: 4.5rem; font-weight: 800; display: block; margin-top: 4px; color: #0284c7;
+        }
+
+        .stats-row { display: flex; gap: 30px; justify-content: center; margin: 20px 0 30px; }
+        .stat-item { text-align: center; background: #f8fafc; padding: 12px 24px; border-radius: 16px; border: 1px solid #e2e8f0; }
+        .stat-label { font-size: 0.95rem; color: #64748b; font-weight: 600; }
+        .stat-value { font-size: 2.2rem; font-weight: 800; color: #0f172a; }
+
+        .restart-btn {
+            padding: 16px 45px; font-size: 1.5rem; font-weight: 800; color: #ffffff;
+            background: #0284c7; border: none; border-radius: 16px; cursor: pointer;
+            transition: all 0.25s ease; box-shadow: 0 8px 20px rgba(2, 132, 199, 0.25);
+            width: 100%;
+        }
+        .restart-btn:hover { transform: translateY(-2px); background: #0369a1; box-shadow: 0 12px 25px rgba(2, 132, 199, 0.35); }
+
+        .result-home-btn {
+            padding: 14px 45px; font-size: 1.35rem; font-weight: 800; color: #475569;
+            background: #f1f5f9; border: 2px solid #cbd5e1; border-radius: 16px; cursor: pointer;
+            transition: all 0.2s ease; width: 100%; margin-top: 12px;
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+        }
+        .result-home-btn:hover {
+            background: #e2e8f0; color: #0f172a; border-color: #94a3b8; transform: translateY(-2px);
+        }
+
+        .highway-bg { background: #ffffff; }
+
+        .asphalt-road {
+            background: #1e2530;
+            box-shadow: inset 0 15px 30px rgba(0,0,0,0.8), inset 0 -15px 30px rgba(0,0,0,0.8);
+            position: relative; overflow: hidden;
+        }
+
+        .road-stripes {
+            position: absolute;
+            left: 0; right: 0; top: 50%;
+            height: 6px;
+            transform: translateY(-50%);
+            background: repeating-linear-gradient(90deg, #facc15 0px, #facc15 40px, transparent 40px, transparent 80px);
+            opacity: 0.35;
+        }
+
+        .truck-card {
+            position: absolute; 
+            width: 380px; 
+            height: 135px; 
+            z-index: 20; 
+            pointer-events: none;
+            display: flex; 
+            align-items: center;
+            top: 50%;
+            transform: translateY(-50%);
+            transition: transform 0.15s ease;
+        }
+
+        .truck-body {
+            display: flex; flex-direction: row; direction: ltr; width: 100%; height: 100%;
+            position: relative; align-items: flex-end;
+            animation: truckVibe 0.35s ease-in-out infinite alternate;
+        }
+
+        .truck-body.paused {
+            animation-play-state: paused;
+        }
+
+        @keyframes truckVibe {
+            0% { transform: translateY(0px); }
+            100% { transform: translateY(-2px); }
+        }
+
+        .truck-cabin {
+            width: 105px; height: 114px;
+            background: linear-gradient(145deg, #ef4444 0%, #dc2626 45%, #991b1b 100%);
+            border-radius: 18px 4px 4px 14px; position: relative;
+            border: 3px solid #7f1d1d;
+            box-shadow: inset 0 2px 5px rgba(255,255,255,0.4), -5px 6px 14px rgba(0,0,0,0.6);
+            display: flex; flex-direction: column; justify-content: space-between;
+            padding: 6px; z-index: 4; margin-right: -2px;
+        }
+
+        .truck-window {
+            width: 48px; height: 44px;
+            background: linear-gradient(135deg, #7dd3fc 0%, #0284c7 70%, #0369a1 100%);
+            border-radius: 12px 3px 2px 4px; border: 2px solid #0284c7;
+            position: relative; overflow: hidden; margin-top: 3px;
+        }
+
+        .truck-container {
+            flex: 1; height: 124px;
+            background: linear-gradient(90deg, rgba(0,0,0,0.08) 0%, transparent 6%, transparent 94%, rgba(0,0,0,0.12) 100%),
+                        repeating-linear-gradient(90deg, #ffffff 0px, #f8fafc 8px, #e2e8f0 16px, #cbd5e1 20px);
+            border: 3px solid #475569; border-radius: 8px 14px 14px 8px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 4.4rem; font-weight: 800; color: #0f172a;
+            box-shadow: inset 0 3px 8px rgba(255,255,255,0.9), 0 8px 18px rgba(0,0,0,0.4);
+            position: relative; direction: rtl; text-shadow: 0 1px 1px rgba(255,255,255,0.9);
+        }
+
+        .truck-wheel {
+            width: 34px; height: 34px;
+            background: radial-gradient(circle, #cbd5e1 20%, #334155 45%, #0f172a 75%);
+            border: 2px solid #475569; border-radius: 50%; position: absolute; bottom: -14px;
+            box-shadow: 0 5px 8px rgba(0,0,0,0.8); z-index: 5;
+            animation: wheelSpin 0.4s linear infinite;
+        }
+
+        .truck-wheel.paused {
+            animation-play-state: paused;
+        }
+
+        @keyframes wheelSpin { from { transform: rotate(0deg); } to { transform: rotate(-360deg); } }
+
+        .wheel-1 { left: 22px; } .wheel-2 { right: 85px; } .wheel-3 { right: 22px; }
+
+        .truck-countdown-badge {
+            position: absolute;
+            top: -42px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #ef4444;
+            color: #ffffff;
+            font-size: 1.5rem;
+            font-weight: 900;
+            padding: 3px 18px;
+            border-radius: 9999px;
+            box-shadow: 0 4px 15px rgba(239, 68, 68, 0.6);
+            border: 2px solid #ffffff;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            z-index: 30;
+            animation: pulseTimer 1s infinite alternate;
+        }
+
+        @keyframes pulseTimer {
+            0% { transform: translateX(-50%) scale(1); }
+            100% { transform: translateX(-50%) scale(1.08); }
+        }
+
+        .wait-progress-wrapper {
+            position: absolute;
+            bottom: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 320px;
+            max-width: 80%;
+            height: 10px;
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 999px;
+            overflow: hidden;
+            display: none;
+            z-index: 25;
+        }
+
+        .wait-progress-bar {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(90deg, #22c55e, #eab308, #ef4444);
+            transform-origin: right center;
+            transition: width 0.1s linear;
+        }
+
+        .garage-bay {
+            background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+            border: 3px solid #475569; 
+            border-radius: 18px; 
+            position: relative;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); 
+            box-shadow: inset 0 4px 12px rgba(0,0,0,0.8), 0 8px 16px rgba(0,0,0,0.4);
+            cursor: pointer; 
+            overflow: hidden;
+            user-select: none;
+        }
+
+        .garage-bay:hover {
+            border-color: #38bdf8;
+            transform: translateY(-4px) scale(1.02);
+            box-shadow: 0 0 25px rgba(56, 189, 248, 0.4), inset 0 0 15px rgba(56, 189, 248, 0.2);
+        }
+
+        .garage-bay:active {
+            transform: translateY(1px) scale(0.98);
+        }
+
+        .garage-bay.correct-choice {
+            border-color: #22c55e !important;
+            background: linear-gradient(180deg, #14532d 0%, #052e16 100%) !important;
+            box-shadow: 0 0 30px rgba(34, 197, 94, 0.8), inset 0 0 20px rgba(34, 197, 94, 0.4) !important;
+            animation: bounceSuccess 0.4s ease;
+        }
+
+        .garage-bay.wrong-choice {
+            border-color: #ef4444 !important;
+            background: linear-gradient(180deg, #7f1d1d 0%, #450a0a 100%) !important;
+            box-shadow: 0 0 30px rgba(239, 68, 68, 0.8), inset 0 0 20px rgba(239, 68, 68, 0.4) !important;
+            animation: shakeError 0.4s ease;
+        }
+
+        @keyframes bounceSuccess {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes shakeError {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+
+        .bay-door {
+            background: linear-gradient(180deg, #334155 0%, #1e293b 100%);
+            border: 2px solid #64748b; 
+            border-radius: 14px; 
+            width: 94%; 
+            height: 88%; 
+            min-height: 65px;
+            display: flex; 
+            align-items: center; 
+            justify-content: center;
+            color: #ffffff; 
+            font-weight: 800; 
+            font-size: clamp(3.2rem, 6.5vh, 4.8rem);
+            box-shadow: inset 0 2px 6px rgba(255,255,255,0.1), 0 4px 10px rgba(0,0,0,0.5);
+            text-align: center; 
+            margin: 0 auto; 
+            position: relative;
+            pointer-events: none;
+        }
+
+        .truck-overlay { 
+            background: rgba(255, 255, 255, 0.94); 
+            backdrop-filter: blur(10px); 
+        }
+        
+        .industrial-btn {
+            background: linear-gradient(180deg, #0284c7 0%, #0369a1 100%);
+            border: 3px solid #0284c7; color: white; font-weight: 800;
+            padding: 18px 40px; border-radius: 18px; font-size: 2rem;
+            cursor: pointer; box-shadow: 0 6px 20px rgba(2, 132, 199, 0.35);
+            transition: all 0.2s ease;
+        }
+        .industrial-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(2, 132, 199, 0.5); }
+
+        @media (max-width: 768px) {
+            .target-word { font-size: 3.2rem; }
+            #pronounFrame { padding: 6px 30px; top: 60px; }
+            .word-text { font-size: 2.1rem; }
+            .word-block-inner { padding: 10px 22px; border-radius: 12px; }
+            .hud-btn { width: 38px; height: 38px; }
+            .top-right-stats { gap: 15px; }
+            .hud-instruction { font-size: 0.95rem; padding: 4px 12px; }
+            .truck-card { width: 300px; height: 110px; }
+            .truck-container { font-size: 3.3rem; height: 100px; }
+            .truck-cabin { width: 82px; height: 92px; }
+            .truck-window { width: 36px; height: 34px; }
+            .bay-door { font-size: 2.8rem; }
+            .truck-countdown-badge { font-size: 1.15rem; top: -34px; padding: 2px 12px; }
+        }
+    </style>
+</head>
+
+<body class="min-h-screen relative flex flex-col justify-between">
+
+    <!-- Global Visual Overlays -->
+    <div id="wrongFlashOverlay" class="wrong-flash-overlay"></div>
+    <div id="correctFlashOverlay" class="correct-flash-overlay"></div>
+
+    <!-- ==================== MAIN MENU SCREEN ==================== -->
+    <div id="mainMenuView" class="min-h-screen flex flex-col items-center justify-center p-4 sm:p-8 text-slate-800 bg-arabesque portal-bg relative overflow-x-hidden">
+        
+        <!-- Background Decorative Letters -->
+        <div class="fixed inset-0 overflow-hidden pointer-events-none z-0">
+            <div class="floating-letter text-8xl sm:text-9xl top-[8%] left-[6%] text-indigo-500/15">ض</div>
+            <div class="floating-letter text-8xl sm:text-9xl top-[65%] left-[4%] text-purple-500/15">ق</div>
+            <div class="floating-letter text-7xl sm:text-8xl top-[15%] right-[6%] text-emerald-500/15">ش</div>
+            <div class="floating-letter text-8xl sm:text-9xl top-[72%] right-[5%] text-blue-500/15">ع</div>
+            <div class="floating-letter text-7xl sm:text-8xl top-[42%] right-[10%] text-amber-500/15">ن</div>
+        </div>
+
+        <main class="w-full max-w-5xl mx-auto relative z-10 my-auto py-6">
+            
+            <header class="text-center mb-10 sm:mb-14 animate-slide-up delay-100">
+                <h1 class="text-6xl sm:text-7xl md:text-8xl font-black text-slate-900 tracking-tight drop-shadow-md mb-2">
+                    أَهْلًا وَسَهْلًا
+                </h1>
+            </header>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 px-2 sm:px-0">
+                
+                <!-- Activity 1 Card -->
+                <div id="btnStartNinja" class="game-card app-border bg-white p-8 sm:p-12 md:p-14 min-h-[420px] sm:min-h-[500px] border-2 border-transparent hover:border-amber-400 flex flex-col justify-between items-center text-center group relative overflow-hidden animate-slide-up delay-200 cursor-pointer shadow-xl">
+                    <div class="relative z-10 w-full flex flex-col items-center">
+                        <div class="icon-container w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-gradient-to-br from-amber-500 via-orange-600 to-red-600 text-white flex items-center justify-center text-5xl sm:text-6xl shadow-lg mb-6 shadow-amber-500/30">
+                            <i class="fa-solid fa-user-ninja"></i>
+                        </div>
+                        
+                        <div class="flex items-center gap-2 mb-4">
+                            <span class="inline-block px-4 py-1.5 rounded-full bg-amber-100 text-amber-800 text-sm font-black uppercase tracking-wider">
+                                النَّشاط الأَوَّل
+                            </span>
+                        </div>
+                        
+                        <h2 class="text-3xl sm:text-4xl md:text-5xl font-black text-slate-800 mb-8 leading-relaxed">
+                            اِخْتَر الكَلِمَة المُناسِبَة.
+                        </h2>
+                    </div>
+                    
+                    <div class="w-full py-7 sm:py-9 rounded-2xl bg-slate-100 text-slate-700 font-black text-3xl sm:text-4xl md:text-5xl group-hover:bg-amber-500 group-hover:text-white transition-colors duration-300 flex items-center justify-center gap-4 shadow-inner">
+                        <span>اِبْدَأْ</span>
+                        <i class="fa-solid fa-arrow-left text-2xl sm:text-3xl md:text-4xl transition-transform group-hover:-translate-x-3"></i>
+                    </div>
+                </div>
+
+                <!-- Activity 2 Card -->
+                <div id="btnStartTruck" class="game-card app-border bg-white p-8 sm:p-12 md:p-14 min-h-[420px] sm:min-h-[500px] border-2 border-transparent hover:border-sky-400 flex flex-col justify-between items-center text-center group relative overflow-hidden animate-slide-up delay-300 cursor-pointer shadow-xl">
+                    <div class="relative z-10 w-full flex flex-col items-center">
+                        <div class="icon-container w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-gradient-to-br from-sky-500 via-blue-600 to-slate-800 text-white flex items-center justify-center text-5xl sm:text-6xl shadow-lg mb-6 shadow-sky-500/30">
+                            <i class="fa-solid fa-truck-fast"></i>
+                        </div>
+                        
+                        <div class="flex items-center gap-2 mb-4">
+                            <span class="inline-block px-4 py-1.5 rounded-full bg-sky-100 text-sky-800 text-sm font-black uppercase tracking-wider">
+                                النَّشاط الثّاني
+                            </span>
+                        </div>
+                        
+                        <h2 class="text-3xl sm:text-4xl md:text-5xl font-black text-slate-800 mb-8 leading-relaxed">
+                            اِخْتَر الفِعْل المُناسِب.
+                        </h2>
+                    </div>
+                    
+                    <div class="w-full py-7 sm:py-9 rounded-2xl bg-slate-100 text-slate-700 font-black text-3xl sm:text-4xl md:text-5xl group-hover:bg-sky-500 group-hover:text-white transition-colors duration-300 flex items-center justify-center gap-4 shadow-inner">
+                        <span>اِبْدَأْ</span>
+                        <i class="fa-solid fa-arrow-left text-2xl sm:text-3xl md:text-4xl transition-transform group-hover:-translate-x-3"></i>
+                    </div>
+                </div>
+
+            </div>
+
+        </main>
+    </div>
+
+    <!-- ==================== NINJA GAME VIEW ==================== -->
+    <div id="ninjaGameView" class="hidden fixed inset-0 w-full h-full bg-[#f8fafc] overflow-hidden z-40">
+        <div class="bg-ninja-pattern"></div>
+
+        <!-- GAME HUD -->
+        <div id="ninjaHUD">
+            <div class="hud-top-bar" dir="ltr">
+                <!-- Left-aligned controls: Home button followed by Fullscreen button -->
+                <div class="top-left-controls" dir="ltr">
+                    <button id="ninjaHomeBtn" class="hud-btn" title="الصفحة الرئيسية">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+                    </button>
+                    <button id="ninjaFullscreenBtn" class="hud-btn" title="ملء الشاشة">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"></path><path d="M21 8V5a2 2 0 0 0-2-2h-3"></path><path d="M3 16v3a2 2 0 0 0 2 2h3"></path><path d="M16 21h3a2 2 0 0 0 2-2v-3"></path></svg>
+                    </button>
+                </div>
+
+                <div class="hud-instruction">اِخْتَر الكَلِمَة المُناسِبَة.</div>
+
+                <div class="top-right-stats" dir="rtl">
+                    <div class="hud-item">
+                        <span class="hud-label"></span>
+                        <span class="hud-value num-font" id="ninjaScoreValue">٠</span>
+                    </div>
+
+                    <div class="hud-item">
+                        <div class="hearts-container" id="ninjaHeartsContainer">
+                            <span class="heart">❤️</span>
+                            <span class="heart">❤️</span>
+                            <span class="heart">❤️</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TARGET FRAME -->
+        <div id="pronounFrame">
+            <div class="target-word" id="ninjaTargetWord">ذَهَبْنَا</div>
+        </div>
+
+        <!-- GAME AREA -->
+        <div id="ninjaGameArea"></div>
+
+        <!-- RESULT SCREEN -->
+        <div id="ninjaGameOverScreen" class="hidden">
+            <div class="pastel-result-card">
+                <div class="game-over-title" id="ninjaGameOverTitle">اِنْتَهَت اللُّعْبَة</div>
+                <div class="final-score">
+                    النَّتيجَة النِّهائِيَّة
+                    <span class="final-score-value num-font" id="ninjaFinalScore">٠</span>
+                </div>
+                <div class="stats-row">
+                    <div class="stat-item" style="width: 100%;">
+                        <div class="stat-label">الإِجابات الصَّحيحَة</div>
+                        <div class="stat-value num-font" id="ninjaStatCorrect">٠</div>
+                    </div>
+                </div>
+                <button class="restart-btn" id="ninjaRestartBtn">إِعادَة اللُّعْبَة</button>
+                <button class="result-home-btn" id="ninjaResultHomeBtn">
+                    <i class="fa-solid fa-house"></i>
+                    <span>الصَّفْحَة الرَّئيسِيَّة</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== TRUCK GAME VIEW ==================== -->
+    <div id="truckGameView" class="highway-bg hidden fixed inset-0 w-full h-full flex flex-col z-40 overflow-hidden bg-white">
+        
+        <header class="relative z-10 p-3 flex flex-row justify-between items-center gap-3 border-b-2 border-slate-200 bg-white/95 backdrop-blur-md shadow-sm" dir="ltr">
+            <!-- Left-aligned controls: Home button followed by Fullscreen button -->
+            <div class="flex items-center gap-2 flex-shrink-0" dir="ltr">
+                <button id="truckHomeBtn" title="الصفحة الرئيسية" class="bg-slate-50 border-2 border-slate-200 hover:border-sky-400 rounded-xl p-2 flex items-center justify-center text-slate-700 hover:text-sky-600 hover:bg-sky-50 transition shadow-sm w-11 h-11 cursor-pointer">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 011 1m-6 0h6"/>
+                    </svg>
+                </button>
+                <button id="truckFullscreenBtn" title="ملء الشاشة" class="bg-slate-50 border-2 border-slate-200 hover:border-sky-400 rounded-xl p-2 flex items-center justify-center text-slate-700 hover:text-sky-600 hover:bg-sky-50 transition shadow-sm w-11 h-11 cursor-pointer">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-5h-4m4 0v4m0-4l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Center Instruction -->
+            <div class="flex items-center gap-3 justify-center text-center flex-1" dir="rtl">
+                <div class="w-3.5 h-3.5 rounded-full bg-amber-500 animate-ping"></div>
+                <span class="text-base md:text-xl font-black text-slate-800 flex items-center gap-2">
+                    <span>🚛</span> اِخْتَر الكَلِمَة المُناسِبَة لِلضَّميرِ.
+                </span>
+            </div>
+
+            <!-- Right-aligned stats -->
+            <div class="flex items-center justify-end gap-2 md:gap-4 flex-shrink-0" dir="rtl">
+                <div class="bg-slate-50 border-2 border-slate-200 rounded-xl px-3 sm:px-4 py-1.5 flex items-center gap-2 shadow-sm">
+                    <span id="truckRoundDisplay" class="text-lg md:text-2xl font-black text-sky-600 num-font">١ / ١٢</span>
+                </div>
+                <div class="bg-slate-50 border-2 border-slate-200 rounded-xl px-3 sm:px-4 py-1.5 flex items-center gap-2 shadow-sm">
+                    <span id="truckScore" class="text-lg md:text-2xl font-black text-amber-600 num-font">٠</span>
+                </div>
+                <div class="bg-slate-50 border-2 border-slate-200 rounded-xl px-3 sm:px-4 py-1.5 flex items-center gap-2 shadow-sm">
+                    <div id="truckLivesDisplay" class="text-lg md:text-2xl flex gap-1 tracking-widest text-red-500" dir="ltr">❤️❤️❤️</div>
+                </div>
+            </div>
+        </header>
+
+        <main class="relative z-10 flex-1 flex flex-col p-4 gap-4 max-w-7xl mx-auto w-full min-h-0 bg-white">
+            <!-- Road Area -->
+            <div class="relative flex-1 flex flex-col min-h-[240px] justify-center">
+                <div id="truckBeltContainer" class="asphalt-road flex-1 rounded-2xl relative flex flex-col justify-center items-center py-2">
+                    <div class="road-stripes"></div>
+                    <div id="truckWordLayer" class="absolute inset-0 overflow-hidden"></div>
+                    
+                    <!-- 10-Second Wait Progress Indicator -->
+                    <div id="waitProgressWrapper" class="wait-progress-wrapper">
+                        <div id="waitProgressBar" class="wait-progress-bar"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 6 Garage Bays for User Selection -->
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-4 flex-1 pb-2 min-h-0">
+                <div class="garage-bay truck-pronoun-box flex flex-col items-center justify-center p-2 h-full" data-target-pronoun="أَنا">
+                    <div class="bay-door box-label">فعل</div>
+                </div>
+                <div class="garage-bay truck-pronoun-box flex flex-col items-center justify-center p-2 h-full" data-target-pronoun="أَنْتَ">
+                    <div class="bay-door box-label">فعل</div>
+                </div>
+                <div class="garage-bay truck-pronoun-box flex flex-col items-center justify-center p-2 h-full" data-target-pronoun="أَنْتِ">
+                    <div class="bay-door box-label">فعل</div>
+                </div>
+                <div class="garage-bay truck-pronoun-box flex flex-col items-center justify-center p-2 h-full" data-target-pronoun="هُو">
+                    <div class="bay-door box-label">فعل</div>
+                </div>
+                <div class="garage-bay truck-pronoun-box flex flex-col items-center justify-center p-2 h-full" data-target-pronoun="هِي">
+                    <div class="bay-door box-label">فعل</div>
+                </div>
+                <div class="garage-bay truck-pronoun-box flex flex-col items-center justify-center p-2 h-full" data-target-pronoun="نَحْنُ">
+                    <div class="bay-door box-label">فعل</div>
+                </div>
+            </div>
+        </main>
+
+        <!-- GAME OVER OVERLAY -->
+        <div id="truckGameOverOverlay" class="truck-overlay fixed inset-0 z-50 flex flex-col items-center justify-center gap-6 hidden p-4">
+            <div class="text-center bg-white p-10 rounded-3xl border-2 border-slate-200 shadow-2xl max-w-md w-full">
+                <h2 id="truckGameOverTitle" class="text-5xl font-extrabold text-slate-800 mb-4 drop-shadow-sm">اِنْتَهَت اللُّعْبَة!</h2>
+                <p id="truckGameOverReason" class="text-2xl text-slate-600 mb-4 font-bold"></p>
+                <div class="bg-slate-50 inline-block px-8 py-4 rounded-2xl border border-slate-200 mt-2 w-full">
+                    <p class="text-3xl font-bold text-slate-700">النَّتيجَة النِّهائِيَّة: <span id="truckFinalScore" class="text-sky-600 font-black num-font">٠</span></p>
+                </div>
+                <button id="truckRestartBtn" class="industrial-btn mt-8 w-full">اِلْعَبْ مَرَّةً أُخْرى</button>
+                <button id="truckResultHomeBtn" class="result-home-btn">
+                    <i class="fa-solid fa-house"></i>
+                    <span>الصَّفْحَة الرَّئيسِيَّة</span>
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        /* Helper Audio Function for MP3s */
+        function playAudio(filename) {
+            try {
+                const audio = new Audio(filename);
+                const playPromise = audio.play();
+                if (playPromise !== undefined) {
+                    playPromise.catch(e => console.log("Audio playback notice:", e));
+                }
+            } catch(e) {
+                console.log("Audio error:", e);
+            }
+        }
+
+        /* Number Display Helper: Convert to Eastern Arabic digits styled with Arial */
+        function formatNumber(num) {
+            const arabicDigits = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+            const str = String(num);
+            let res = '';
+            for (let i = 0; i < str.length; i++) {
+                const char = str[i];
+                if (char >= '0' && char <= '9') {
+                    res += arabicDigits[parseInt(char, 10)];
+                } else {
+                    res += char;
+                }
+            }
+            return res;
+        }
+
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        const mainMenuView = document.getElementById('mainMenuView');
+        const ninjaGameView = document.getElementById('ninjaGameView');
+        const truckGameView = document.getElementById('truckGameView');
+
+        function showMainMenu() {
+            exitFullscreenIfActive();
+            stopNinjaGame();
+            stopTruckGame();
+            ninjaGameView.classList.add('hidden');
+            truckGameView.classList.add('hidden');
+            ninjaGameOverScreen.classList.add('hidden');
+            ninjaGameOverScreen.style.display = 'none';
+            truckGameOverOverlay.classList.add('hidden');
+            mainMenuView.classList.remove('hidden');
+        }
+
+        /* Safe Fullscreen Methods for Safari / WebKit / iFrames */
+        function enterFullscreen() {
+            try {
+                if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+                    const docEl = document.documentElement;
+                    let requestMethod = docEl.requestFullscreen || 
+                                        docEl.webkitRequestFullscreen || 
+                                        docEl.mozRequestFullScreen || 
+                                        docEl.msRequestFullscreen;
+
+                    if (requestMethod) {
+                        let p = requestMethod.call(docEl);
+                        if (p && p.catch) {
+                            p.catch(err => console.log("Fullscreen request was prevented by browser/iframe:", err));
+                        }
+                    }
+                }
+            } catch (e) {
+                console.log("Fullscreen call bypassed:", e);
+            }
+        }
+
+        function exitFullscreenIfActive() {
+            try {
+                if (document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement) {
+                    let exitMethod = document.exitFullscreen || 
+                                     document.webkitExitFullscreen || 
+                                     document.mozCancelFullScreen || 
+                                     document.msExitFullscreen;
+                    if (exitMethod) {
+                        let p = exitMethod.call(document);
+                        if (p && p.catch) {
+                            p.catch(err => console.log("Exit fullscreen error:", err));
+                        }
+                    }
+                }
+            } catch (e) {
+                console.log("Exit fullscreen bypassed:", e);
+            }
+        }
+
+        function toggleFullscreen() {
+            if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+                enterFullscreen();
+            } else {
+                exitFullscreenIfActive();
+            }
+        }
+
+        /* Event Listeners: Execute state transitions immediately before audio/fullscreen */
+        document.getElementById('btnStartNinja').addEventListener('click', () => {
+            mainMenuView.classList.add('hidden');
+            truckGameView.classList.add('hidden');
+            ninjaGameView.classList.remove('hidden');
+            
+            startNinjaGame();
+            playAudio('e1.mp3');
+            enterFullscreen();
+        });
+
+        document.getElementById('btnStartTruck').addEventListener('click', () => {
+            mainMenuView.classList.add('hidden');
+            ninjaGameView.classList.add('hidden');
+            truckGameView.classList.remove('hidden');
+            
+            startTruckGame();
+            playAudio('e2.mp3');
+            enterFullscreen();
+        });
+
+        document.getElementById('ninjaHomeBtn').addEventListener('click', showMainMenu);
+        document.getElementById('truckHomeBtn').addEventListener('click', showMainMenu);
+        document.getElementById('ninjaResultHomeBtn').addEventListener('click', showMainMenu);
+        document.getElementById('truckResultHomeBtn').addEventListener('click', showMainMenu);
+
+        document.getElementById('ninjaFullscreenBtn').addEventListener('click', toggleFullscreen);
+        document.getElementById('truckFullscreenBtn').addEventListener('click', toggleFullscreen);
+
+        let gameSynths = {};
+        let isAudioInit = false;
+
+        /* Confetti Effect Trigger */
+        function triggerConfetti() {
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 55,
+                    spread: 65,
+                    origin: { y: 0.7 },
+                    ticks: 200,
+                    zIndex: 9999
+                });
+            }
+        }
+
+        /* Correct Answer Screen Flash (Green Overlay) */
+        function triggerCorrectAnimation() {
+            const overlay = document.getElementById('correctFlashOverlay');
+            if (overlay) {
+                overlay.classList.add('active');
+                setTimeout(() => overlay.classList.remove('active'), 320);
+            }
+        }
+
+        /* Wrong Answer Screen Animation (Shake + Red Flash) */
+        function triggerWrongAnimation(containerElement) {
+            const overlay = document.getElementById('wrongFlashOverlay');
+            if (overlay) {
+                overlay.classList.add('active');
+                setTimeout(() => overlay.classList.remove('active'), 320);
+            }
+
+            const target = containerElement || document.body;
+            target.classList.remove('screen-shake');
+            void target.offsetWidth; // Reflow to restart animation reliably
+            target.classList.add('screen-shake');
+            setTimeout(() => target.classList.remove('screen-shake'), 420);
+        }
+
+        async function initGameAudio() {
+            if (isAudioInit) return;
+            try {
+                if (typeof Tone !== 'undefined') {
+                    await Tone.start();
+                    gameSynths.correct = new Tone.PolySynth(Tone.Synth, {
+                        oscillator: { type: "triangle" },
+                        envelope: { attack: 0.01, decay: 0.1, sustain: 0.2, release: 0.4 }
+                    }).toDestination();
+
+                    gameSynths.wrong = new Tone.MembraneSynth({
+                        pitchDecay: 0.08,
+                        octaves: 4,
+                        oscillator: { type: "sine" },
+                        envelope: { attack: 0.001, decay: 0.3, sustain: 0.01, release: 0.4 }
+                    }).toDestination();
+
+                    gameSynths.truckCorrect = new Tone.PolySynth(Tone.Synth, {
+                        oscillator: { type: "sine" },
+                        envelope: { attack: 0.01, decay: 0.15, sustain: 0.1, release: 0.5 }
+                    }).toDestination();
+
+                    isAudioInit = true;
+                }
+            } catch (e) {
+                console.log("Tone.js setup notice:", e);
+            }
+        }
+
+        function playSound(type) {
+            if (!isAudioInit) {
+                initGameAudio().catch(e => console.log(e));
+            }
+            try {
+                if (type === 'correct' && gameSynths.correct) {
+                    gameSynths.correct.triggerAttackRelease(["C5", "E5", "G5"], "16n");
+                } else if (type === 'truckCorrect' && gameSynths.truckCorrect) {
+                    gameSynths.truckCorrect.triggerAttackRelease(["G4", "C5", "E5"], "8n");
+                } else if (type === 'wrong' && gameSynths.wrong) {
+                    gameSynths.wrong.triggerAttackRelease("G1", "8n");
+                }
+            } catch (e) {
+                console.log("Audio trigger notice:", e);
+            }
+        }
+
+        const NINJA_PRONOUNS = [
+            { arabic: 'أَنا',   id: 'ana' },
+            { arabic: 'أَنْتَ',  id: 'anta' },
+            { arabic: 'أَنْتِ',  id: 'anti' },
+            { arabic: 'هُو',   id: 'huwa' },
+            { arabic: 'هِي',   id: 'hiya' },
+            { arabic: 'نَحْنُ',  id: 'nahnu' }
+        ];
+
+        const NINJA_VERB_SETS = [
+            { name: "اِسْتَيْقَظَ", forms: { ana: 'اِسْتَيْقَظْتُ', anta: 'اِسْتَيْقَظْتَ', anti: 'اِسْتَيْقَظْتِ', huwa: 'اِسْتَيْقَظَ', hiya: 'اِسْتَيْقَظَتْ', nahnu: 'اِسْتَيْقَظْنَا' } },
+            { name: "ذَهَبَ", forms: { ana: 'ذَهَبْتُ', anta: 'ذَهَبْتَ', anti: 'ذَهَبْتِ', huwa: 'ذَهَبَ', hiya: 'ذَهَبَتْ', nahnu: 'ذَهَبْنَا' } },
+            { name: "رَجَعَ", forms: { ana: 'رَجَعْتُ', anta: 'رَجَعْتَ', anti: 'رَجَعْتِ', huwa: 'رَجَعَ', hiya: 'رَجَعَتْ', nahnu: 'رَجَعْنَا' } },
+            { name: "تَناوَلَ", forms: { ana: 'تَناوَلْتُ', anta: 'تَناوَلْتَ', anti: 'تَناوَلْتِ', huwa: 'تَناوَلَ', hiya: 'تَناوَلَتْ', nahnu: 'تَناوَلْنَا' } },
+            { name: "رَتَّبَ", forms: { ana: 'رَتَّبْتُ', anta: 'رَتَّبْتَ', anti: 'رَتَّبْتِ', huwa: 'رَتَّبَ', hiya: 'رَتَّبَتْ', nahnu: 'رَتَّبْنَا' } },
+            { name: "قَرَأَ", forms: { ana: 'قَرَأْتُ', anta: 'قَرَأْتَ', anti: 'قَرَأْتِ', huwa: 'قَرَأَ', hiya: 'قَرَأَتْ', nahnu: 'قَرَأْنَا' } },
+            { name: "ساعَدَ", forms: { ana: 'ساعَدْتُ', anta: 'ساعَدْتَ', anti: 'ساعَدْتِ', huwa: 'ساعَدَ', hiya: 'ساعَدَتْ', nahnu: 'ساعَدْنَا' } },
+            { name: "غَسَلَ", forms: { ana: 'غَسَلْتُ', anta: 'غَسَلْتَ', anti: 'غَسَلْتِ', huwa: 'غَسَلَ', hiya: 'غَسَلَتْ', nahnu: 'غَسَلْنَا' } }
+        ];
+
+        let ninjaGameState = {
+            score: 0, lives: 3, correctHits: 0,
+            currentVerbSet: null, currentTargetPronoun: null,
+            verbDeck: [], pronounDeck: [], activeBlocks: [], isRunning: false, animFrameId: null,
+            isTransitioning: false
+        };
+
+        const ninjaTargetWordEl = document.getElementById('ninjaTargetWord');
+        const ninjaHeartsContainer = document.getElementById('ninjaHeartsContainer');
+        const ninjaScoreValue = document.getElementById('ninjaScoreValue');
+        const ninjaGameOverScreen = document.getElementById('ninjaGameOverScreen');
+        const ninjaFinalScoreEl = document.getElementById('ninjaFinalScore');
+        const ninjaStatCorrect = document.getElementById('ninjaStatCorrect');
+        const ninjaGameArea = document.getElementById('ninjaGameArea');
+
+        function spawnNinjaRoundCards() {
+            ninjaGameState.isTransitioning = false;
+            ninjaGameState.activeBlocks.forEach(b => b.remove());
+            ninjaGameState.activeBlocks = [];
+
+            if (!ninjaGameState.verbDeck || ninjaGameState.verbDeck.length === 0) {
+                ninjaGameVictory();
+                return;
+            }
+            ninjaGameState.currentVerbSet = ninjaGameState.verbDeck.pop();
+
+            if (!ninjaGameState.pronounDeck || ninjaGameState.pronounDeck.length === 0) {
+                ninjaGameState.pronounDeck = shuffleArray(NINJA_PRONOUNS);
+            }
+            ninjaGameState.currentTargetPronoun = ninjaGameState.pronounDeck.pop();
+
+            const targetVerbForm = ninjaGameState.currentVerbSet.forms[ninjaGameState.currentTargetPronoun.id];
+            ninjaTargetWordEl.textContent = targetVerbForm;
+
+            const boxPaddingLeft = 40;
+            const boxPaddingRight = 180;
+            const boxPaddingTop = 160;
+            const boxPaddingBottom = 100;
+
+            const availWidth = Math.max(200, window.innerWidth - boxPaddingLeft - boxPaddingRight);
+            const availHeight = Math.max(200, window.innerHeight - boxPaddingTop - boxPaddingBottom);
+
+            NINJA_PRONOUNS.forEach((pronoun) => {
+                const pronounText = pronoun.arabic;
+                const isCorrect = (pronoun.id === ninjaGameState.currentTargetPronoun.id);
+
+                const x = boxPaddingLeft + (Math.random() * availWidth);
+                const y = boxPaddingTop + (Math.random() * availHeight);
+
+                const speed = 0.5 + Math.random() * 0.4;
+                const angle = Math.random() * Math.PI * 2;
+                const velX = Math.cos(angle) * speed;
+                const velY = Math.sin(angle) * speed;
+
+                createNinjaWordBlock(pronounText, pronoun.id, isCorrect, x, y, velX, velY);
+            });
+        }
+
+        function createNinjaWordBlock(text, pronounId, isCorrect, x, y, velX, velY) {
+            const block = document.createElement('div');
+            block.className = 'word-block';
+            block.dataset.pronoun = pronounId;
+            block.dataset.correct = isCorrect ? 'true' : 'false';
+            block.dataset.x = x; block.dataset.y = y;
+            block.dataset.velX = velX; block.dataset.velY = velY;
+            block.style.left = x + 'px'; block.style.top = y + 'px';
+
+            block.innerHTML = `<div class="word-block-inner"><span class="word-text">${text}</span></div>`;
+
+            block.addEventListener('click', (e) => {
+                e.stopPropagation();
+                handleNinjaBlockClick(block);
+            });
+
+            ninjaGameArea.appendChild(block);
+            ninjaGameState.activeBlocks.push(block);
+        }
+
+        function updateNinjaPhysics() {
+            if (!ninjaGameState.isRunning) return;
+
+            const minX = 25;
+            const maxX = window.innerWidth - 180;
+            const minY = 155;
+            const maxY = window.innerHeight - 75;
+
+            ninjaGameState.activeBlocks.forEach(block => {
+                let x = parseFloat(block.dataset.x);
+                let y = parseFloat(block.dataset.y);
+                let vx = parseFloat(block.dataset.velX);
+                let vy = parseFloat(block.dataset.velY);
+
+                x += vx; y += vy;
+
+                if (x <= minX) { x = minX; vx = Math.abs(vx); }
+                else if (x >= maxX) { x = maxX; vx = -Math.abs(vx); }
+
+                if (y <= minY) { y = minY; vy = Math.abs(vy); }
+                else if (y >= maxY) { y = maxY; vy = -Math.abs(vy); }
+
+                block.dataset.x = x; block.dataset.y = y;
+                block.dataset.velX = vx; block.dataset.velY = vy;
+                block.style.left = x + 'px'; block.style.top = y + 'px';
+            });
+
+            ninjaGameState.animFrameId = requestAnimationFrame(updateNinjaPhysics);
+        }
+
+        function handleNinjaBlockClick(block) {
+            if (!ninjaGameState.isRunning || ninjaGameState.isTransitioning) return;
+
+            const isCorrect = block.dataset.correct === 'true';
+
+            if (isCorrect) {
+                ninjaGameState.isTransitioning = true;
+                ninjaGameState.activeBlocks.forEach(b => {
+                    b.style.pointerEvents = 'none';
+                });
+
+                playSound('correct');
+                triggerCorrectAnimation();
+                triggerConfetti();
+                ninjaGameState.correctHits++;
+
+                ninjaGameState.score += 10;
+                ninjaScoreValue.textContent = formatNumber(ninjaGameState.score);
+
+                setTimeout(() => { spawnNinjaRoundCards(); }, 350);
+            } else {
+                playSound('wrong');
+                triggerWrongAnimation(ninjaGameView);
+                ninjaGameState.lives--;
+                updateNinjaHeartsUI();
+
+                const inner = block.querySelector('.word-block-inner');
+                if (inner) {
+                    inner.classList.add('ninja-wrong-shake');
+                    inner.style.background = '#fee2e2';
+                }
+
+                block.style.pointerEvents = 'none';
+                setTimeout(() => {
+                    block.style.opacity = '0.25';
+                }, 400);
+
+                if (ninjaGameState.lives <= 0) gameOverNinja();
+            }
+        }
+
+        function updateNinjaHeartsUI() {
+            const hearts = ninjaHeartsContainer.querySelectorAll('.heart');
+            hearts.forEach((h, i) => {
+                if (i >= ninjaGameState.lives) h.classList.add('lost');
+                else h.classList.remove('lost');
+            });
+        }
+
+        function startNinjaGame() {
+            initGameAudio().catch(e => console.log(e));
+            stopNinjaGame();
+
+            ninjaGameState.score = 0;
+            ninjaGameState.lives = 3;
+            ninjaGameState.correctHits = 0;
+            ninjaGameState.verbDeck = shuffleArray(NINJA_VERB_SETS);
+            ninjaGameState.pronounDeck = [];
+            ninjaGameState.isRunning = true;
+            ninjaGameState.isTransitioning = false;
+
+            ninjaScoreValue.textContent = formatNumber(0);
+            updateNinjaHeartsUI();
+
+            ninjaGameOverScreen.style.display = 'none';
+            ninjaGameOverScreen.classList.add('hidden');
+
+            spawnNinjaRoundCards();
+            updateNinjaPhysics();
+        }
+
+        function stopNinjaGame() {
+            ninjaGameState.isRunning = false;
+            ninjaGameState.isTransitioning = false;
+            if (ninjaGameState.animFrameId) cancelAnimationFrame(ninjaGameState.animFrameId);
+            ninjaGameState.activeBlocks.forEach(b => b.remove());
+            ninjaGameState.activeBlocks = [];
+        }
+
+        function ninjaGameVictory() {
+            exitFullscreenIfActive();
+            stopNinjaGame();
+            document.getElementById('ninjaGameOverTitle').textContent = 'أَحْسَنْت!👏';
+            ninjaFinalScoreEl.textContent = formatNumber(ninjaGameState.score);
+            ninjaStatCorrect.textContent = formatNumber(ninjaGameState.correctHits);
+            ninjaGameOverScreen.classList.remove('hidden');
+            ninjaGameOverScreen.style.display = 'flex';
+        }
+
+        function gameOverNinja() {
+            exitFullscreenIfActive();
+            stopNinjaGame();
+            document.getElementById('ninjaGameOverTitle').textContent = 'اِنْتَهَت اللُّعْبَة';
+            ninjaFinalScoreEl.textContent = formatNumber(ninjaGameState.score);
+            ninjaStatCorrect.textContent = formatNumber(ninjaGameState.correctHits);
+            ninjaGameOverScreen.classList.remove('hidden');
+            ninjaGameOverScreen.style.display = 'flex';
+        }
+
+        document.getElementById('ninjaRestartBtn').addEventListener('click', startNinjaGame);
+
+        const TRUCK_WORDS_DATA = {
+            'أَنا': ['اسْتَيْقَظْتُ', 'ذَهَبْتُ', 'رَجَعْتُ', 'تَناوَلْتُ', 'رَتَّبْتُ', 'قَرَأْتُ', 'ساعَدْتُ', 'غَسَلْتُ'],
+            'أَنْتَ': ['اسْتَيْقَظْتَ', 'ذَهَبْتَ', 'رَجَعْتَ', 'تَناوَلْتَ', 'رَتَّبْتَ', 'قَرَأْتَ', 'ساعَدْتَ', 'غَسَلْتَ'],
+            'أَنْتِ': ['اسْتَيْقَظْتِ', 'ذَهَبْتِ', 'رَجَعْتِ', 'تَناوَلْتِ', 'رَتَّبْتِ', 'قَرَأْتِ', 'ساعَدْتِ', 'غَسَلْتِ'],
+            'هُو': ['اسْتَيْقَظَ', 'ذَهَبَ', 'رَجَعَ', 'تَناوَلَ', 'رَتَّبَ', 'قَرَأَ', 'ساعَدَ', 'غَسَلَ'],
+            'هِي': ['اسْتَيْقَظَتْ', 'ذَهَبَتْ', 'رَجَعَتْ', 'تَناوَلَتْ', 'رَتَّبَتْ', 'قَرَأَتْ', 'ساعَدَتْ', 'غَسَلَتْ'],
+            'نَحْنُ': ['اسْتَيْقَظْنا', 'ذَهَبْنا', 'رَجَعْنا', 'تَناوَلْنا', 'رَتَّبْنا', 'قَرَأْنا', 'ساعَدْنا', 'غَسَلْنا']
+        };
+        const TRUCK_PRONOUNS = Object.keys(TRUCK_WORDS_DATA);
+
+        let truckScore = 0;
+        let truckLives = 3;
+        let truckWordsSpawned = 0;
+        const maxTruckWords = 12;
+        let isTruckGameActive = false;
+        let currentTruckVerbIndex = -1;
+        let truckPronounDeck = [];
+        let lastTruckPronoun = null;
+
+        let currentTruckElement = null;
+        let currentTruckPronoun = null;
+        let isWaitingForAnswer = false;
+        let truckFiveSecondTimer = null;
+        let truckProgressInterval = null;
+        let truckAnimFrameId = null;
+
+        const truckBeltContainer = document.getElementById('truckBeltContainer');
+        const truckWordLayer = document.getElementById('truckWordLayer');
+        const truckScoreEl = document.getElementById('truckScore');
+        const truckRoundDisplayEl = document.getElementById('truckRoundDisplay');
+        const truckLivesDisplay = document.getElementById('truckLivesDisplay');
+        const truckGameOverOverlay = document.getElementById('truckGameOverOverlay');
+        const truckFinalScoreEl = document.getElementById('truckFinalScore');
+        const truckRestartBtn = document.getElementById('truckRestartBtn');
+        const truckBoxes = document.querySelectorAll('.truck-pronoun-box');
+        const waitProgressWrapper = document.getElementById('waitProgressWrapper');
+        const waitProgressBar = document.getElementById('waitProgressBar');
+
+        function updateTruckHeaderUI() {
+            truckScoreEl.textContent = formatNumber(truckScore);
+            truckRoundDisplayEl.textContent = `${formatNumber(truckWordsSpawned)} / ${formatNumber(maxTruckWords)}`;
+            truckLivesDisplay.textContent = '❤️'.repeat(Math.max(0, truckLives));
+        }
+
+        function randomizeBoxVerbs() {
+            const verbCount = TRUCK_WORDS_DATA['أَنا'].length;
+            let newIndex;
+            do {
+                newIndex = Math.floor(Math.random() * verbCount);
+            } while (newIndex === currentTruckVerbIndex && verbCount > 1);
+            currentTruckVerbIndex = newIndex;
+
+            truckBoxes.forEach(box => {
+                box.classList.remove('correct-choice', 'wrong-choice');
+                const targetPronoun = box.dataset.targetPronoun;
+                box.querySelector('.box-label').textContent = TRUCK_WORDS_DATA[targetPronoun][currentTruckVerbIndex];
+            });
+        }
+
+        function getNextTruckPronoun() {
+            if (truckPronounDeck.length === 0) {
+                let newDeck = shuffleArray(TRUCK_PRONOUNS);
+                if (lastTruckPronoun && newDeck[newDeck.length - 1] === lastTruckPronoun) {
+                    const temp = newDeck[newDeck.length - 1];
+                    newDeck[newDeck.length - 1] = newDeck[0];
+                    newDeck[0] = temp;
+                }
+                truckPronounDeck = newDeck;
+            }
+            const pronoun = truckPronounDeck.pop();
+            lastTruckPronoun = pronoun;
+            return pronoun;
+        }
+
+        function spawnTruckRound() {
+            if (!isTruckGameActive) return;
+            if (truckWordsSpawned >= maxTruckWords) {
+                endTruckGame('completed');
+                return;
+            }
+
+            truckWordsSpawned++;
+            updateTruckHeaderUI();
+            randomizeBoxVerbs();
+
+            currentTruckPronoun = getNextTruckPronoun();
+
+            truckWordLayer.innerHTML = '';
+            waitProgressWrapper.style.display = 'none';
+
+            const card = document.createElement('div');
+            card.className = 'truck-card';
+            card.dataset.pronoun = currentTruckPronoun;
+
+            card.innerHTML = `
+                <div class="truck-countdown-badge hidden" id="truckCountdownBadge">
+                    <i class="fa-solid fa-stopwatch"></i>
+                    <span id="countdownNumber" class="num-font">${formatNumber(10)}</span>
+                </div>
+                <div class="truck-body" id="truckBodyEl">
+                    <div class="truck-cabin">
+                        <div class="truck-window"></div>
+                    </div>
+                    <div class="truck-container">
+                        ${currentTruckPronoun}
+                    </div>
+                    <div class="truck-wheel wheel-1"></div>
+                    <div class="truck-wheel wheel-2"></div>
+                    <div class="truck-wheel wheel-3"></div>
+                </div>
+            `;
+
+            truckWordLayer.appendChild(card);
+            currentTruckElement = card;
+
+            // Use client dimensions or fall back gracefully
+            const beltWidth = truckBeltContainer.clientWidth || 800;
+            const truckWidth = 380;
+            const startRight = -truckWidth - 20;
+            const centerRight = (beltWidth / 2) - (truckWidth / 2);
+
+            let currentRight = startRight;
+            card.style.right = `${currentRight}px`;
+
+            const driveSpeed = 12;
+
+            function driveIn() {
+                if (!isTruckGameActive || !currentTruckElement) return;
+
+                currentRight += driveSpeed;
+                if (currentRight >= centerRight) {
+                    currentRight = centerRight;
+                    card.style.right = `${currentRight}px`;
+                    onTruckReachedCenter();
+                } else {
+                    card.style.right = `${currentRight}px`;
+                    truckAnimFrameId = requestAnimationFrame(driveIn);
+                }
+            }
+
+            truckAnimFrameId = requestAnimationFrame(driveIn);
+        }
+
+        function onTruckReachedCenter() {
+            if (!isTruckGameActive || !currentTruckElement) return;
+
+            const bodyEl = currentTruckElement.querySelector('#truckBodyEl');
+            const wheels = currentTruckElement.querySelectorAll('.truck-wheel');
+            if (bodyEl) bodyEl.classList.add('paused');
+            wheels.forEach(w => w.classList.add('paused'));
+
+            const badge = currentTruckElement.querySelector('#truckCountdownBadge');
+            const countdownNumber = currentTruckElement.querySelector('#countdownNumber');
+            if (badge) badge.classList.remove('hidden');
+            if (countdownNumber) countdownNumber.textContent = formatNumber(10);
+
+            waitProgressWrapper.style.display = 'block';
+            waitProgressBar.style.width = '100%';
+
+            isWaitingForAnswer = true;
+            let progressMs = 10000;
+            const stepMs = 50;
+
+            truckProgressInterval = setInterval(() => {
+                if (!isTruckGameActive || !isWaitingForAnswer) {
+                    clearInterval(truckProgressInterval);
+                    return;
+                }
+                progressMs -= stepMs;
+                const percent = Math.max(0, (progressMs / 10000) * 100);
+                waitProgressBar.style.width = `${percent}%`;
+
+                const sec = Math.ceil(progressMs / 1000);
+                if (countdownNumber && sec > 0) {
+                    countdownNumber.textContent = formatNumber(sec);
+                }
+
+                if (progressMs <= 0) {
+                    clearInterval(truckProgressInterval);
+                    handleTruckTimeout();
+                }
+            }, stepMs);
+        }
+
+        function clearHaltTimers() {
+            isWaitingForAnswer = false;
+            if (truckProgressInterval) clearInterval(truckProgressInterval);
+            if (truckFiveSecondTimer) clearTimeout(truckFiveSecondTimer);
+            waitProgressWrapper.style.display = 'none';
+
+            if (currentTruckElement) {
+                const badge = currentTruckElement.querySelector('#truckCountdownBadge');
+                if (badge) badge.classList.add('hidden');
+                
+                const bodyEl = currentTruckElement.querySelector('#truckBodyEl');
+                const wheels = currentTruckElement.querySelectorAll('.truck-wheel');
+                if (bodyEl) bodyEl.classList.remove('paused');
+                wheels.forEach(w => w.classList.remove('paused'));
+            }
+        }
+
+        function handleUserSelection(box) {
+            if (!isTruckGameActive || !isWaitingForAnswer || !currentTruckElement) return;
+
+            clearHaltTimers();
+
+            const selectedPronoun = box.dataset.targetPronoun;
+            const isCorrect = (selectedPronoun === currentTruckPronoun);
+
+            if (isCorrect) {
+                playSound('truckCorrect');
+                triggerConfetti();
+                truckScore = Number(truckScore || 0) + 10;
+                box.classList.add('correct-choice');
+            } else {
+                playSound('wrong');
+                triggerWrongAnimation(truckGameView);
+                truckScore = Math.max(0, Number(truckScore || 0) - 10);
+                truckLives--;
+                box.classList.add('wrong-choice');
+
+                truckBoxes.forEach(b => {
+                    if (b.dataset.targetPronoun === currentTruckPronoun) {
+                        b.classList.add('correct-choice');
+                    }
+                });
+            }
+
+            updateTruckHeaderUI();
+
+            driveTruckAway(() => {
+                if (truckLives <= 0) {
+                    endTruckGame('failed');
+                } else {
+                    spawnTruckRound();
+                }
+            });
+        }
+
+        function handleTruckTimeout() {
+            if (!isTruckGameActive || !isWaitingForAnswer || !currentTruckElement) return;
+
+            clearHaltTimers();
+
+            playSound('wrong');
+            triggerWrongAnimation(truckGameView);
+            truckScore = Math.max(0, Number(truckScore || 0) - 10);
+            truckLives--;
+            updateTruckHeaderUI();
+
+            truckBoxes.forEach(b => {
+                if (b.dataset.targetPronoun === currentTruckPronoun) {
+                    b.classList.add('correct-choice');
+                }
+            });
+
+            driveTruckAway(() => {
+                if (truckLives <= 0) {
+                    endTruckGame('failed');
+                } else {
+                    spawnTruckRound();
+                }
+            });
+        }
+
+        function driveTruckAway(onComplete) {
+            if (!currentTruckElement) {
+                if (onComplete) onComplete();
+                return;
+            }
+
+            const card = currentTruckElement;
+            const beltWidth = truckBeltContainer.clientWidth || 800;
+            let currentRight = parseFloat(card.style.right) || 0;
+            const exitRight = beltWidth + 100;
+            const exitSpeed = 15;
+
+            function driveOut() {
+                if (!isTruckGameActive || !card) return;
+
+                currentRight += exitSpeed;
+                card.style.right = `${currentRight}px`;
+
+                if (currentRight >= exitRight) {
+                    card.remove();
+                    currentTruckElement = null;
+                    if (onComplete) onComplete();
+                } else {
+                    truckAnimFrameId = requestAnimationFrame(driveOut);
+                }
+            }
+
+            truckAnimFrameId = requestAnimationFrame(driveOut);
+        }
+
+        truckBoxes.forEach(box => {
+            box.addEventListener('click', () => {
+                handleUserSelection(box);
+            });
+        });
+
+        function startTruckGame() {
+            initGameAudio().catch(e => console.log(e));
+            stopTruckGame();
+
+            truckScore = 0;
+            truckLives = 3;
+            truckWordsSpawned = 0;
+            truckPronounDeck = [];
+            lastTruckPronoun = null;
+
+            updateTruckHeaderUI();
+            truckGameOverOverlay.classList.add('hidden');
+            isTruckGameActive = true;
+
+            spawnTruckRound();
+        }
+
+        function stopTruckGame() {
+            isTruckGameActive = false;
+            clearHaltTimers();
+            if (truckAnimFrameId) cancelAnimationFrame(truckAnimFrameId);
+            if (truckWordLayer) truckWordLayer.innerHTML = '';
+            currentTruckElement = null;
+            waitProgressWrapper.style.display = 'none';
+
+            truckBoxes.forEach(box => {
+                box.classList.remove('correct-choice', 'wrong-choice');
+            });
+        }
+
+        function endTruckGame(reason) {
+            exitFullscreenIfActive();
+            const finalCalculatedScore = Number(truckScore) || 0;
+            stopTruckGame();
+            
+            truckFinalScoreEl.textContent = formatNumber(finalCalculatedScore);
+            const titleEl = document.getElementById('truckGameOverTitle');
+            const reasonEl = document.getElementById('truckGameOverReason');
+            
+            if (reason === 'completed') {
+                if (titleEl) titleEl.textContent = 'أَحْسَنْت!👏';
+                if (reasonEl) reasonEl.textContent = 'أَكْمَلْتَ جَميعَ الكَلِماتِ بِنَجاح!';
+            } else {
+                if (titleEl) titleEl.textContent = 'اِنْتَهَت اللُّعْبَة!';
+                if (reasonEl) reasonEl.textContent = '';
+            }
+            
+            truckGameOverOverlay.classList.remove('hidden');
+        }
+
+        truckRestartBtn.addEventListener('click', startTruckGame);
+    </script>
+</body>
+</html>

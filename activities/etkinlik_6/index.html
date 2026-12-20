@@ -1,0 +1,1488 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>أَنْشِطَة الوَحْدَة الأولى</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="../../vendor/tailwindcss.js"></script>
+    
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="../../vendor/fontawesome/css/all.min.css">
+    
+    <style>
+        @font-face {
+            font-family: 'Arakom';
+            src: local('Arakom');
+        }
+
+        body {
+            font-family: 'Arakom', Arial, sans-serif;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .font-arial,
+        .number-text,
+        .digital-clock,
+        #scoreDisplay,
+        #progressText,
+        #progressTextMobile,
+        #m1ProgressText,
+        #m3ProgressText,
+        #m4ProgressText,
+        #completionScore,
+        #completionCorrect {
+            font-family: Arial, sans-serif !important;
+        }
+
+        .pastel-bg {
+            background: linear-gradient(135deg, #f0f4ff 0%, #e8f5e9 50%, #fff3e0 100%);
+        }
+
+        .game-card {
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .game-card-1:hover {
+            background-color: rgba(238, 242, 255, 0.95) !important;
+            border-color: #818cf8 !important;
+        }
+
+        .game-card-3:hover {
+            background-color: rgba(254, 252, 232, 0.95) !important;
+            border-color: #fbbf24 !important;
+        }
+
+        .game-card-4:hover {
+            background-color: rgba(255, 241, 242, 0.95) !important;
+            border-color: #fb7185 !important;
+        }
+
+        .tile-card {
+            transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 8px 15px -3px rgba(0, 0, 0, 0.05);
+        }
+
+        .tile-card:hover {
+            transform: translateY(-4px) scale(1.06);
+        }
+
+        .slot-box {
+            transition: all 0.2s ease;
+            box-shadow: inset 0 2px 6px rgba(0,0,0,0.06);
+        }
+
+        .shake-anim {
+            animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both;
+        }
+
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-2px, 0, 0); }
+            20%, 80% { transform: translate3d(4px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-6px, 0, 0); }
+            40%, 60% { transform: translate3d(6px, 0, 0); }
+        }
+
+        .bounce-anim {
+            animation: bounce 0.6s ease;
+        }
+
+        /* Prevent diacritic clipping and line overlap in select dropdowns */
+        select option {
+            padding: 8px 12px;
+            line-height: 2.8;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="h-full w-full overflow-hidden pastel-bg flex flex-col justify-between text-slate-700">
+
+    <header class="w-full px-4 py-3 sm:px-8 sm:py-4 flex items-center justify-between bg-white/70 backdrop-blur-md border-b border-white/80 shadow-sm z-20">
+        <div class="flex items-center gap-3">
+            <h1 id="appTitle" class="text-xl sm:text-2xl font-black text-slate-800 leading-tight">أَنْشِطَة الوَحْدَة الأولى</h1>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+            <div class="bg-amber-50 border border-amber-200 px-3 py-1.5 sm:px-4 sm:py-2 rounded-2xl flex items-center gap-2 shadow-sm font-arial">
+                <i class="fa-solid fa-star text-amber-400 text-base sm:text-lg"></i>
+                <span id="scoreDisplay" class="font-extrabold text-amber-700 text-base sm:text-lg">٠</span>
+            </div>
+
+            <button id="btnSound" class="w-10 h-10 sm:w-11 sm:h-11 bg-white hover:bg-slate-50 border border-slate-200 text-slate-600 rounded-2xl flex items-center justify-center transition shadow-sm font-arial">
+                <i class="fa-solid fa-volume-high"></i>
+            </button>
+
+            <button id="btnFullscreen" class="w-10 h-10 sm:w-11 sm:h-11 bg-white hover:bg-slate-50 border border-slate-200 text-slate-600 rounded-2xl flex items-center justify-center transition shadow-sm font-arial">
+                <i class="fa-solid fa-expand"></i>
+            </button>
+
+            <button id="btnHome" class="w-10 h-10 sm:w-11 sm:h-11 bg-indigo-100 hover:bg-indigo-200 text-indigo-600 rounded-2xl flex items-center justify-center text-lg sm:text-xl transition shadow-inner">
+                <i class="fa-solid fa-house"></i>
+            </button>
+        </div>
+    </header>
+
+    <main class="flex-1 w-full max-w-6xl mx-auto p-3 sm:p-6 flex flex-col justify-center items-center z-10 overflow-y-auto">
+
+        <!-- ===== HOME SCREEN (3 CARD GRID) ===== -->
+        <div id="homeScreen" class="w-full flex flex-col items-center justify-center my-auto py-4">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8 lg:gap-10 w-full max-w-6xl xl:max-w-7xl px-4">
+                
+                <!-- CARD 1 -->
+                <div onclick="startMode(1)" class="game-card game-card-1 bg-white/90 backdrop-blur-md rounded-3xl p-8 sm:p-10 lg:p-12 border border-white/80 shadow-xl cursor-pointer flex flex-col items-center text-center justify-center min-h-[260px] sm:min-h-[300px] lg:min-h-[360px] transition group">
+                    <div class="w-20 h-20 sm:w-24 sm:h-24 lg:w-28 lg:h-28 rounded-3xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-4xl sm:text-5xl lg:text-6xl mb-6 group-hover:scale-110 transition shadow-sm">
+                        <i class="fa-solid fa-clock"></i>
+                    </div>
+                    <p class="text-xl sm:text-2xl lg:text-3xl font-normal text-slate-700 leading-relaxed">اِخْتَر الفِعْل وَالسّاعَة.</p>
+                </div>
+
+                <!-- CARD 2 -->
+                <div onclick="startMode(3)" class="game-card game-card-3 bg-white/90 backdrop-blur-md rounded-3xl p-8 sm:p-10 lg:p-12 border border-white/80 shadow-xl cursor-pointer flex flex-col items-center text-center justify-center min-h-[260px] sm:min-h-[300px] lg:min-h-[360px] transition group">
+                    <div class="w-20 h-20 sm:w-24 sm:h-24 lg:w-28 lg:h-28 rounded-3xl bg-amber-100 text-amber-600 flex items-center justify-center text-4xl sm:text-5xl lg:text-6xl mb-6 group-hover:scale-110 transition shadow-sm">
+                        <i class="fa-solid fa-arrow-down-short-wide"></i>
+                    </div>
+                    <p class="text-xl sm:text-2xl lg:text-3xl font-normal text-slate-700 leading-relaxed">رَتِّب الجُمَل.</p>
+                </div>
+
+                <!-- CARD 3 -->
+                <div onclick="startMode(4)" class="game-card game-card-4 bg-white/90 backdrop-blur-md rounded-3xl p-8 sm:p-10 lg:p-12 border border-white/80 shadow-xl cursor-pointer flex flex-col items-center text-center justify-center min-h-[260px] sm:min-h-[300px] lg:min-h-[360px] transition group">
+                    <div class="w-20 h-20 sm:w-24 sm:h-24 lg:w-28 lg:h-28 rounded-3xl bg-rose-100 text-rose-600 flex items-center justify-center text-4xl sm:text-5xl lg:text-6xl mb-6 group-hover:scale-110 transition shadow-sm">
+                        <i class="fa-solid fa-cubes-stacked"></i>
+                    </div>
+                    <p class="text-xl sm:text-2xl lg:text-3xl font-normal text-slate-700 leading-relaxed">كَوِّن الفِعْل.</p>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ===== MODE 1: YOWMIYYAT AL-AMS ===== -->
+        <div id="mode1Screen" class="hidden w-full max-w-7xl xl:max-w-[96%] flex flex-col items-center my-auto px-2">
+            <div class="w-full flex items-center justify-between mb-3 px-2">
+                <p class="text-sm sm:text-base font-normal text-indigo-500">اِخْتَر الفِعْل والسّاعَة.</p>
+                <div class="flex items-center gap-2">
+                    <span class="text-xs font-normal text-slate-500">السُّؤال</span>
+                    <span id="m1ProgressText" class="text-xs font-normal text-slate-600 font-arial">١ / ١٠</span>
+                </div>
+            </div>
+
+            <div class="w-full bg-white/90 backdrop-blur-md rounded-3xl p-6 sm:p-10 border border-white/80 shadow-2xl text-center relative overflow-hidden">
+                
+                <!-- Clock Display Container (Analog / Digital) -->
+                <div class="w-44 h-44 sm:w-56 sm:h-56 md:w-60 md:h-60 mx-auto mb-6 relative flex items-center justify-center">
+                    <svg id="m1ClockSvg" class="w-full h-full drop-shadow-lg" viewBox="0 0 200 200">
+                        <circle cx="100" cy="100" r="90" fill="#f8fafc" stroke="#cbd5e1" stroke-width="6"/>
+                        <text x="100" y="32" font-size="16" font-weight="normal" fill="#3b82f6" text-anchor="middle">١٢</text>
+                        <text x="138" y="44" font-size="14" font-weight="normal" fill="#64748b" text-anchor="middle">١</text>
+                        <text x="162" y="68" font-size="14" font-weight="normal" fill="#64748b" text-anchor="middle">٢</text>
+                        <text x="172" y="105" font-size="16" font-weight="normal" fill="#3b82f6" text-anchor="middle">٣</text>
+                        <text x="162" y="140" font-size="14" font-weight="normal" fill="#64748b" text-anchor="middle">٤</text>
+                        <text x="138" y="166" font-size="14" font-weight="normal" fill="#64748b" text-anchor="middle">٥</text>
+                        <text x="100" y="176" font-size="16" font-weight="normal" fill="#3b82f6" text-anchor="middle">٦</text>
+                        <text x="62" y="166" font-size="14" font-weight="normal" fill="#64748b" text-anchor="middle">٧</text>
+                        <text x="38" y="140" font-size="14" font-weight="normal" fill="#64748b" text-anchor="middle">٨</text>
+                        <text x="28" y="105" font-size="16" font-weight="normal" fill="#3b82f6" text-anchor="middle">٩</text>
+                        <text x="38" y="68" font-size="14" font-weight="normal" fill="#64748b" text-anchor="middle">١٠</text>
+                        <text x="62" y="44" font-size="14" font-weight="normal" fill="#64748b" text-anchor="middle">١١</text>
+                        
+                        <line id="m1HourHand" x1="100" y1="100" x2="100" y2="55" stroke="#1e293b" stroke-width="6" stroke-linecap="round"/>
+                        <line id="m1MinuteHand" x1="100" y1="100" x2="100" y2="38" stroke="#3b82f6" stroke-width="4" stroke-linecap="round"/>
+                        <circle cx="100" cy="100" r="6" fill="#1e293b"/>
+                    </svg>
+
+                    <!-- Digital Clock Display -->
+                    <div id="m1DigitalClock" class="hidden w-full h-full rounded-3xl bg-slate-900 border-4 border-indigo-400 shadow-xl flex items-center justify-center p-4">
+                        <span id="m1DigitalClockText" class="text-4xl sm:text-5xl md:text-6xl font-black text-emerald-400 font-arial tracking-widest dir-ltr">
+                            ٦:٠٠
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Unified Sentence with Dropdowns -->
+                <div class="my-6 p-6 sm:p-8 md:p-10 bg-slate-50/90 rounded-3xl border border-slate-200 flex flex-wrap lg:flex-nowrap items-stretch justify-center gap-3 sm:gap-4 md:gap-6 text-xl sm:text-2xl md:text-3xl xl:text-4xl font-normal text-slate-800 w-full" dir="rtl">
+                    <span id="m1Pronoun" class="text-indigo-600 bg-indigo-100/90 px-6 sm:px-8 py-3 sm:py-4 rounded-2xl border-2 border-indigo-200 shadow-sm font-normal inline-flex items-center justify-center shrink-0 self-stretch">أَنا</span>
+                    
+                    <select id="m1VerbSelect" class="bg-white border-2 border-indigo-200 hover:border-indigo-400 text-indigo-700 rounded-2xl px-6 sm:px-8 py-3 sm:py-4 text-xl sm:text-2xl md:text-3xl xl:text-4xl font-normal shadow-sm focus:outline-none cursor-pointer leading-relaxed max-w-full self-stretch">
+                    </select>
+
+                    <span id="m1MiddleText" class="text-slate-800 font-normal hidden shrink-0 whitespace-nowrap inline-flex items-center self-stretch"></span>
+
+                    <select id="m1TimeSelect" class="bg-white border-2 border-indigo-200 hover:border-indigo-400 text-slate-800 rounded-2xl px-6 sm:px-8 py-3 sm:py-4 text-xl sm:text-2xl md:text-3xl xl:text-4xl font-normal shadow-sm focus:outline-none cursor-pointer leading-relaxed max-w-full self-stretch">
+                    </select>
+                </div>
+
+                <button onclick="checkMode1Dropdowns()" class="px-12 py-4 bg-gradient-to-r from-indigo-500 to-purple-500 hover:from-indigo-600 hover:to-purple-600 text-white font-normal rounded-2xl shadow-xl shadow-indigo-200 transition active:scale-95 text-xl sm:text-2xl flex items-center justify-center gap-3 mx-auto mt-6">
+                    <span>اِخْتَبِرْ</span>
+                    <i class="fa-solid fa-circle-check"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- ===== MODE 3: TARTEEB AL-AHDATH ===== -->
+        <div id="mode3Screen" class="hidden w-full max-w-4xl flex flex-col items-center my-auto px-2">
+            <div class="w-full flex items-center justify-between mb-2 px-2">
+                <p class="text-base sm:text-lg font-normal text-amber-600">رَتِّب الجُمْلَة حَسَب الزَّمَن.</p>
+                <div class="flex items-center gap-2">
+                    <span class="text-xs sm:text-sm font-normal text-slate-500">التَّقَدُّم</span>
+                    <span id="m3ProgressText" class="text-xs sm:text-sm font-normal text-slate-600 font-arial">١ / ٣</span>
+                </div>
+            </div>
+
+            <div class="w-full bg-white/90 backdrop-blur-md rounded-3xl p-4 sm:p-5 md:p-6 border border-white/80 shadow-xl">
+                <div id="m3ListContainer" class="space-y-2 mb-4">
+                </div>
+
+                <button onclick="checkMode3Order()" class="w-full py-3 sm:py-3.5 bg-gradient-to-r from-amber-400 to-orange-400 hover:from-amber-500 hover:to-orange-500 text-white font-normal rounded-2xl shadow-lg shadow-amber-200 transition active:scale-98 text-xl sm:text-2xl flex items-center justify-center gap-3">
+                    <i class="fa-solid fa-circle-check"></i>
+                    <span>اِخْتَبِرْ</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- ===== MODE 4: TAKWEEN AL-FI'L ===== -->
+        <div id="mode4Screen" class="hidden w-full max-w-5xl flex flex-col items-center my-auto">
+            <div class="w-full flex items-center justify-between mb-3 px-2">
+                <p id="m4LevelSubtitle" class="text-sm font-normal text-indigo-500">المُسْتَوى الأَوَّل</p>
+                <div class="flex items-center gap-2">
+                    <span class="text-xs font-normal text-slate-500">السُّؤال</span>
+                    <span id="m4ProgressText" class="text-xs font-normal text-slate-600 font-arial">١ / ٩</span>
+                </div>
+            </div>
+
+            <div class="w-full bg-white/90 backdrop-blur-md rounded-3xl p-4 sm:p-8 md:p-10 border border-white/80 shadow-xl text-center relative overflow-hidden mb-6">
+                <div class="flex flex-nowrap items-center justify-center gap-1.5 sm:gap-3 md:gap-4 text-base sm:text-2xl md:text-3xl lg:text-4xl font-normal text-slate-800 leading-relaxed my-2 whitespace-nowrap max-w-full px-1" dir="rtl">
+                    <span id="m4SentencePrefix" class="text-indigo-600 bg-indigo-50/90 px-3 py-1.5 sm:px-5 sm:py-3 rounded-2xl border-2 border-indigo-200/80 shadow-sm shrink-0 inline-flex items-center justify-center min-w-[70px] sm:min-w-[110px] text-center leading-normal whitespace-nowrap font-normal">
+                        أَنا
+                    </span>
+                    
+                    <div id="m4TargetSlotContainer" onclick="resetM4Selection()" class="inline-flex items-center justify-center shrink-0 min-w-[130px] sm:min-w-[200px] md:min-w-[240px] min-h-[56px] sm:min-h-[76px] md:min-h-[88px] bg-slate-50 border-2 border-dashed border-indigo-300 rounded-2xl px-2 sm:px-4 py-1 text-teal-600 slot-box cursor-pointer my-1" dir="rtl">
+                        <span id="m4PlaceholderText" class="text-slate-300 text-lg sm:text-2xl md:text-3xl font-normal">.......</span>
+                        <div id="m4AssembledLetters" class="flex flex-row items-center justify-center gap-1 sm:gap-2" dir="rtl"></div>
+                    </div>
+
+                    <span id="m4SentenceSuffix" class="text-slate-700 leading-normal shrink-0 whitespace-nowrap font-normal">مُبَكِّراً في الصَّباح.</span>
+                </div>
+            </div>
+
+            <div class="w-full flex flex-col items-center gap-6">
+                <p class="text-slate-500 text-sm sm:text-base font-normal flex items-center gap-2">
+                    <i class="fa-solid fa-hand-pointer text-indigo-400 animate-bounce"></i>
+                    اِضْغَطْ عَلى الحُروف.
+                </p>
+
+                <div id="m4LetterBank" class="flex flex-wrap items-center justify-center gap-3 sm:gap-4 max-w-3xl px-2 min-h-[95px]" dir="rtl">
+                </div>
+
+                <div class="flex items-center gap-4 sm:gap-6 mt-3" dir="rtl">
+                    <button id="m4BtnClear" onclick="resetM4Selection()" class="px-6 py-3 sm:px-8 sm:py-4 bg-slate-100 hover:bg-slate-200 text-slate-700 font-normal rounded-2xl flex items-center gap-2.5 transition shadow-sm active:scale-95 text-base sm:text-xl">
+                        <i class="fa-solid fa-rotate-right text-lg sm:text-2xl"></i>
+                        <span>أَعِدْ</span>
+                    </button>
+
+                    <button id="m4BtnCheck" onclick="checkM4Answer()" class="px-9 py-3 sm:px-12 sm:py-4 bg-gradient-to-r from-teal-400 to-emerald-400 hover:from-teal-500 hover:to-emerald-500 text-white font-normal rounded-2xl flex items-center gap-2.5 transition shadow-md shadow-teal-200 active:scale-95 text-lg sm:text-2xl">
+                        <span>اِخْتَبِرْ</span>
+                        <i class="fa-solid fa-circle-check text-lg sm:text-2xl"></i>
+                    </button>
+
+                    <button id="m4BtnShowSolution" onclick="revealM4Solution()" class="hidden px-7 py-3 sm:px-9 sm:py-4 bg-gradient-to-r from-amber-400 to-orange-400 hover:from-amber-500 hover:to-orange-500 text-white font-normal rounded-2xl flex items-center gap-2.5 transition shadow-md shadow-amber-200 active:scale-95 text-base sm:text-xl">
+                        <span>أَظْهِر الحَلّ</span>
+                        <i class="fa-solid fa-lightbulb text-lg sm:text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- ================= FEEDBACK MODAL ================= -->
+    <div id="feedbackModal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
+        <div id="feedbackCard" class="bg-white rounded-3xl p-6 sm:p-10 max-w-lg sm:max-w-2xl md:max-w-3xl w-full text-center shadow-2xl border border-white transform transition-all scale-95 opacity-0">
+            <div id="feedbackIconContainer" class="w-20 h-20 bg-emerald-100 text-emerald-500 rounded-3xl flex items-center justify-center text-4xl mx-auto mb-4 shadow-inner">
+                <i id="feedbackIcon" class="fa-solid fa-check"></i>
+            </div>
+            <h3 id="feedbackTitle" class="text-3xl sm:text-4xl font-normal text-slate-800 mb-3">أَحْسَنْت!</h3>
+            <p id="feedbackDesc" class="text-slate-800 font-bold mb-6 text-xl sm:text-2xl md:text-3xl leading-relaxed">صَحيح !</p>
+            <button id="feedbackBtn" onclick="closeFeedback()" class="w-full py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white font-normal text-xl sm:text-2xl rounded-2xl shadow-lg shadow-indigo-200 transition active:scale-95">
+                اِسْتَمِرّ
+            </button>
+        </div>
+    </div>
+
+    <!-- ================= UNIFIED ACTIVITY COMPLETION MODAL ================= -->
+    <div id="activityCompletionModal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
+        <div id="completionCard" class="bg-white rounded-3xl p-6 sm:p-10 max-w-md w-full text-center shadow-2xl border border-white transform transition-all scale-95 opacity-0">
+            <div class="w-20 h-20 bg-amber-100 text-amber-500 rounded-3xl flex items-center justify-center text-4xl mx-auto mb-4 shadow-inner">
+                <i id="completionHeaderIcon" class="fa-solid fa-trophy"></i>
+            </div>
+
+            <h2 id="completionTitle" class="text-2xl sm:text-3xl font-black text-slate-800 mb-2">رائِع! أَكْمَلْت النَّشاط</h2>
+            <p id="completionDesc" class="text-slate-500 font-bold mb-6 text-sm sm:text-base"></p>
+
+            <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100 mb-6 flex justify-around">
+                <div>
+                    <span class="block text-xs font-bold text-slate-400">النِّقاط</span>
+                    <span id="completionScore" class="text-2xl font-black text-amber-500 font-arial">٠</span>
+                </div>
+                <div class="border-r border-slate-200"></div>
+                <div>
+                    <span class="block text-xs font-bold text-slate-400">الإِجابات</span>
+                    <span id="completionCorrect" class="text-2xl font-black text-teal-500 font-arial">٥ / ٥</span>
+                </div>
+            </div>
+
+            <div class="flex flex-col gap-3">
+                <button id="btnCompletionRestart" onclick="restartCurrentActivity()" class="w-full py-3.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-lg rounded-2xl shadow-sm transition active:scale-95 flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-rotate-right"></i>
+                    <span>أَعِدْ</span>
+                </button>
+
+                <!-- CHANGED TO HOME BUTTON AS REQUESTED -->
+                <button id="btnCompletionNext" onclick="goToHomeFromCompletion()" class="w-full py-3.5 bg-gradient-to-r from-indigo-500 to-purple-500 hover:from-indigo-600 hover:to-purple-600 text-white font-extrabold text-lg rounded-2xl shadow-lg shadow-indigo-200 transition active:scale-95 flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-house"></i>
+                    <span id="btnCompletionNextText">القائِمَة الرَّئيسِيَّة</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= JAVASCRIPT ================= -->
+    <script>
+        let currentMode = 0;
+        let score = 0;
+        let soundEnabled = true;
+
+        /* ================= INSTRUCTION AUDIO MANAGEMENT ================= */
+        let currentInstructionAudio = null;
+
+        function playInstructionAudio(modeNumber) {
+            if (!soundEnabled) return;
+
+            if (currentInstructionAudio) {
+                currentInstructionAudio.pause();
+                currentInstructionAudio.currentTime = 0;
+            }
+
+            let audioFile = '';
+            if (modeNumber === 1) audioFile = 'e1.mp3';
+            else if (modeNumber === 3) audioFile = 'e2.mp3';
+            else if (modeNumber === 4) audioFile = 'e3.mp3';
+
+            if (audioFile) {
+                currentInstructionAudio = new Audio(audioFile);
+                currentInstructionAudio.play().catch(err => {
+                    console.log('Audio playback prevented or file missing:', err);
+                });
+            }
+        }
+
+        /* Helper to reliably exit fullscreen */
+        function exitFullscreenIfActive() {
+            if (document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement) {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen().catch(err => {});
+                } else if (document.webkitExitFullscreen) {
+                    document.webkitExitFullscreen();
+                } else if (document.mozCancelFullScreen) {
+                    document.mozCancelFullScreen();
+                } else if (document.msExitFullscreen) {
+                    document.msExitFullscreen();
+                }
+            }
+        }
+
+        /* ================= AUDIO SYNTHESIS ================= */
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        let audioCtx = null;
+
+        function getAudioContext() {
+            if (!audioCtx) {
+                audioCtx = new AudioCtx();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            return audioCtx;
+        }
+
+        // Global first-gesture listener to unlock Web Audio on PC browsers
+        const unlockAudio = () => {
+            try {
+                const ctx = getAudioContext();
+                if (ctx && ctx.state === 'suspended') {
+                    ctx.resume();
+                }
+            } catch (e) {}
+            window.removeEventListener('click', unlockAudio);
+            window.removeEventListener('keydown', unlockAudio);
+            window.removeEventListener('touchstart', unlockAudio);
+        };
+        window.addEventListener('click', unlockAudio);
+        window.addEventListener('keydown', unlockAudio);
+        window.addEventListener('touchstart', unlockAudio);
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+            try {
+                const ctx = getAudioContext();
+                if (!ctx) return;
+                
+                const now = ctx.currentTime;
+
+                if (type === 'pop') {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(450, now);
+                    osc.frequency.exponentialRampToValueAtTime(880, now + 0.08);
+                    
+                    gain.gain.setValueAtTime(0.25, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+                    
+                    osc.start(now);
+                    osc.stop(now + 0.08);
+                } else if (type === 'unpop') {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(650, now);
+                    osc.frequency.exponentialRampToValueAtTime(280, now + 0.08);
+                    
+                    gain.gain.setValueAtTime(0.25, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+                    
+                    osc.start(now);
+                    osc.stop(now + 0.08);
+                } else if (type === 'correct') {
+                    const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+                    notes.forEach((freq, idx) => {
+                        const noteOsc = ctx.createOscillator();
+                        const noteGain = ctx.createGain();
+                        noteOsc.connect(noteGain);
+                        noteGain.connect(ctx.destination);
+
+                        noteOsc.type = 'triangle';
+                        noteOsc.frequency.setValueAtTime(freq, now + idx * 0.08);
+
+                        noteGain.gain.setValueAtTime(0.25, now + idx * 0.08);
+                        noteGain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.28);
+
+                        noteOsc.start(now + idx * 0.08);
+                        noteOsc.stop(now + idx * 0.08 + 0.28);
+                    });
+                } else if (type === 'wrong') {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(240, now);
+                    osc.frequency.linearRampToValueAtTime(110, now + 0.32);
+
+                    gain.gain.setValueAtTime(0.25, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+
+                    osc.start(now);
+                    osc.stop(now + 0.32);
+                }
+            } catch (e) {
+                console.warn('Audio synthesis warning:', e);
+            }
+        }
+
+        /* ================= CORE HELPER FUNCTIONS ================= */
+        function toArabicNum(num) {
+            const numbers = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+            return String(num).replace(/[0-9]/g, w => numbers[+w]);
+        }
+
+        function shuffleArray(arr) {
+            const array = [...arr];
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function splitArabicGraphemes(text) {
+            if (window.Intl && Intl.Segmenter) {
+                const segmenter = new Intl.Segmenter('ar', { granularity: 'grapheme' });
+                return Array.from(segmenter.segment(text), s => s.segment);
+            }
+            return text.match(/[\u0600-\u06FF][\u064B-\u0652]*/g) || text.split('');
+        }
+
+        function updateScore(points) {
+            score += points;
+            document.getElementById('scoreDisplay').textContent = toArabicNum(score);
+        }
+
+        function showScreen(screenId) {
+            document.getElementById('homeScreen').classList.add('hidden');
+            document.getElementById('mode1Screen').classList.add('hidden');
+            document.getElementById('mode3Screen').classList.add('hidden');
+            document.getElementById('mode4Screen').classList.add('hidden');
+
+            document.getElementById(screenId).classList.remove('hidden');
+        }
+
+        /* Track correct count per mode session */
+        let mode1CorrectCount = 0;
+        let mode3CorrectCount = 0;
+
+        let mode1WrongAttempts = 0;
+        let feedbackTimer = null;
+
+        /* ================= MODE 1 DATASET & CONJUGATIONS ================= */
+        const VERB_CONJUGATIONS = {
+            "اِسْتَيْقَظَ": {
+                "أَنا": "اسْتَيْقَظْتُ",
+                "أَنْتَ": "اسْتَيْقَظْتَ",
+                "أَنْتِ": "اسْتَيْقَظْتِ",
+                "هُو": "اسْتَيْقَظَ",
+                "هِي": "اسْتَيْقَظَتْ",
+                "نَحْنُ": "اسْتَيْقَظْنا"
+            },
+            "تَناوَلَ": {
+                "أَنا": "تَناوَلْتُ",
+                "أَنْتَ": "تَناوَلْتَ",
+                "أَنْتِ": "تَناوَلْتِ",
+                "هُو": "تَناوَلَ",
+                "هِي": "تَناوَلَتْ",
+                "نَحْنُ": "تَناوَلْنا"
+            },
+            "خَرَجَ": {
+                "أَنا": "خَرَجْتُ",
+                "أَنْتَ": "خَرَجْتَ",
+                "أَنْتِ": "خَرَجْتِ",
+                "هُو": "خَرَجَ",
+                "هِي": "خَرَجَتْ",
+                "نَحْنُ": "خَرَجْنا"
+            },
+            "ذَهَبَ": {
+                "أَنا": "ذَهَبْتُ",
+                "أَنْتَ": "ذَهَبْتَ",
+                "أَنْتِ": "ذَهَبْتِ",
+                "هُو": "ذَهَبَ",
+                "هِي": "ذَهَبَتْ",
+                "نَحْنُ": "ذَهَبْنا"
+            },
+            "صَلّى": {
+                "أَنا": "صَلَّيْتُ",
+                "أَنْتَ": "صَلَّيْتَ",
+                "أَنْتِ": "صَلَّيْتِ",
+                "هُو": "صَلّى",
+                "هِي": "صَلَّتْ",
+                "نَحْنُ": "صَلَّيْنا"
+            },
+            "رَجَعَ": {
+                "أَنا": "رَجَعْتُ",
+                "أَنْتَ": "رَجَعْتَ",
+                "أَنْتِ": "رَجَعْتِ",
+                "هُو": "رَجَعَ",
+                "هِي": "رَجَعَتْ",
+                "نَحْنُ": "رَجَعْنا"
+            },
+            "لَعِبَ": {
+                "أَنا": "لَعِبْتُ",
+                "أَنْتَ": "لَعِبْتَ",
+                "أَنْتِ": "لَعِبْتِ",
+                "هُو": "لَعِبَ",
+                "هِي": "لَعِبَتْ",
+                "نَحْنُ": "لَعِبْنا"
+            },
+            "قَرَأَ": {
+                "أَنا": "قَرَأْتُ",
+                "أَنْتَ": "قَرَأْتَ",
+                "أَنْتِ": "قَرَأْتِ",
+                "هُو": "قَرَأَ",
+                "هِي": "قَرَأَتْ",
+                "نَحْنُ": "قَرَأْنا"
+            },
+            "ذاكَرَ": {
+                "أَنا": "ذاكَرْتُ",
+                "أَنْتَ": "ذاكَرْتَ",
+                "أَنْتِ": "ذاكَرْتِ",
+                "هُو": "ذاكَرَ",
+                "هِي": "ذاكَرَتْ",
+                "نَحْنُ": "ذاكَرْنا"
+            },
+            "نامَ": {
+                "أَنا": "نِمْتُ",
+                "أَنْتَ": "نِمْتَ",
+                "أَنْتِ": "نِمْتِ",
+                "هُو": "نامَ",
+                "هِي": "نامَتْ",
+                "نَحْنُ": "نِمْنا"
+            }
+        };
+
+        const mode1Templates = [
+            {
+                verbKey: "اِسْتَيْقَظَ",
+                middleText: "",
+                timeText: "في السّاعَة السّادِسَة صَباحًا",
+                hour: 6, minute: 0
+            },
+            {
+                verbKey: "تَناوَلَ",
+                middleText: "الفَطور",
+                timeText: "في السّاعَة السّابِعَة إِلّا رُبْعًا",
+                hour: 6, minute: 45
+            },
+            {
+                verbKey: "خَرَجَ",
+                middleText: "مِن البَيْت",
+                timeText: "في السّاعَة السّابِعَة وَالنِّصْف",
+                hour: 7, minute: 30
+            },
+            {
+                verbKey: "ذَهَبَ",
+                middleText: "إِلى المَدْرَسَة",
+                timeText: "في السّاعَة الثّامِنَة إِلّا ثُلُثًا",
+                hour: 7, minute: 40
+            },
+            {
+                verbKey: "صَلّى",
+                middleText: "صَلاة الظُّهْر",
+                timeText: "في السّاعَة الواحِدَة وَالرُّبْع",
+                hour: 1, minute: 15
+            },
+            {
+                verbKey: "رَجَعَ",
+                middleText: "إِلى البَيْت",
+                timeText: "في السّاعَة الثّالِثَة وَالثُّلُث",
+                hour: 3, minute: 20
+            },
+            {
+                verbKey: "لَعِبَ",
+                middleTextMap: {
+                    "أَنا": "مَع أَصْدِقائي",
+                    "أَنْتَ": "مَع أَصْدِقائِكَ",
+                    "أَنْتِ": "مَع أَصْدِقائِكِ",
+                    "هُو": "مَع أَصْدِقائِه",
+                    "هِي": "مَع أَصْدِقائِها",
+                    "نَحْنُ": "مَع أَصْدِقائِنا"
+                },
+                timeText: "في السّاعَة الرّابِعَة وَالثُّلُث",
+                hour: 4, minute: 20
+            },
+            {
+                verbKey: "قَرَأَ",
+                middleText: "الكِتاب",
+                timeText: "في السّاعَة الخامِسَة وَالنِّصْف",
+                hour: 5, minute: 30
+            },
+            {
+                verbKey: "ذاكَرَ",
+                middleText: "الدُّروس",
+                timeText: "في السّاعَة التّاسِعَة وَالرُّبْع",
+                hour: 9, minute: 15
+            },
+            {
+                verbKey: "نامَ",
+                middleText: "",
+                timeText: "في السّاعَة الحادِيَة عَشْرَة",
+                hour: 11, minute: 0
+            }
+        ];
+
+        let mode1Questions = [];
+        let mode1Index = 0;
+
+        function generateMode1Questions() {
+            const pronouns = ["أَنا", "أَنْتَ", "أَنْتِ", "هُو", "هِي", "نَحْنُ"];
+            
+            let pronounSeq = [];
+            while (pronounSeq.length < mode1Templates.length) {
+                let batch = shuffleArray(pronouns);
+                if (pronounSeq.length > 0 && batch[0] === pronounSeq[pronounSeq.length - 1]) {
+                    [batch[0], batch[1]] = [batch[1], batch[0]];
+                }
+                pronounSeq = pronounSeq.concat(batch);
+            }
+            pronounSeq = pronounSeq.slice(0, mode1Templates.length);
+
+            const shuffledTemplates = shuffleArray(mode1Templates);
+
+            mode1Questions = shuffledTemplates.map((template, idx) => {
+                const pronoun = pronounSeq[idx];
+                const correctVerb = VERB_CONJUGATIONS[template.verbKey][pronoun];
+
+                const otherPronouns = pronouns.filter(p => p !== pronoun);
+                const shuffledDistractorPronouns = shuffleArray(otherPronouns);
+                const verbOptions = shuffleArray([
+                    correctVerb,
+                    VERB_CONJUGATIONS[template.verbKey][shuffledDistractorPronouns[0]],
+                    VERB_CONJUGATIONS[template.verbKey][shuffledDistractorPronouns[1]]
+                ]);
+
+                const otherTimes = mode1Templates.filter(t => t.timeText !== template.timeText).map(t => t.timeText);
+                const shuffledOtherTimes = shuffleArray(otherTimes);
+                const timeOptions = shuffleArray([
+                    template.timeText,
+                    shuffledOtherTimes[0],
+                    shuffledOtherTimes[1]
+                ]);
+
+                let middleStr = template.middleText || "";
+                if (template.middleTextMap && template.middleTextMap[pronoun]) {
+                    middleStr = template.middleTextMap[pronoun];
+                }
+
+                return {
+                    pronoun: pronoun,
+                    verbKey: template.verbKey,
+                    middleText: middleStr,
+                    correctVerb: correctVerb,
+                    correctTime: template.timeText,
+                    hour: template.hour,
+                    minute: template.minute,
+                    verbOptions: verbOptions,
+                    timeOptions: timeOptions
+                };
+            });
+        }
+
+        function startMode(modeNumber) {
+            currentMode = modeNumber;
+            playSound('pop');
+            playInstructionAudio(modeNumber);
+
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(err => {});
+            }
+
+            if (modeNumber === 1) {
+                mode1Index = 0;
+                mode1CorrectCount = 0;
+                generateMode1Questions();
+                showScreen('mode1Screen');
+                loadMode1Question();
+            } else if (modeNumber === 3) {
+                mode3Index = 0;
+                mode3CorrectCount = 0;
+                showScreen('mode3Screen');
+                loadMode3Question();
+            } else if (modeNumber === 4) {
+                initM4Game();
+                showScreen('mode4Screen');
+            }
+        }
+
+        function loadMode1Question() {
+            mode1WrongAttempts = 0;
+            const data = mode1Questions[mode1Index];
+            document.getElementById('m1Pronoun').textContent = data.pronoun;
+
+            document.getElementById('m1ProgressText').textContent = `${toArabicNum(mode1Index + 1)} / ${toArabicNum(mode1Questions.length)}`;
+
+            const middleEl = document.getElementById('m1MiddleText');
+            if (data.middleText && data.middleText.trim() !== '') {
+                middleEl.textContent = data.middleText;
+                middleEl.classList.remove('hidden');
+            } else {
+                middleEl.textContent = '';
+                middleEl.classList.add('hidden');
+            }
+
+            const isDigital = (mode1Index % 2 === 1);
+            const analogClock = document.getElementById('m1ClockSvg');
+            const digitalClock = document.getElementById('m1DigitalClock');
+
+            if (isDigital) {
+                analogClock.classList.add('hidden');
+                digitalClock.classList.remove('hidden');
+
+                const mStr = data.minute === 0 ? '٠٠' : toArabicNum(data.minute);
+                document.getElementById('m1DigitalClockText').textContent = `${toArabicNum(data.hour)}:${mStr}`;
+            } else {
+                digitalClock.classList.add('hidden');
+                analogClock.classList.remove('hidden');
+
+                const hourDeg = (data.hour % 12) * 30 + (data.minute / 60) * 30;
+                const minuteDeg = data.minute * 6;
+                document.getElementById('m1HourHand').setAttribute('transform', `rotate(${hourDeg} 100 100)`);
+                document.getElementById('m1MinuteHand').setAttribute('transform', `rotate(${minuteDeg} 100 100)`);
+            }
+
+            const verbSelect = document.getElementById('m1VerbSelect');
+            verbSelect.innerHTML = '<option value="" disabled selected>اِخْتَر الفِعْل</option>';
+            data.verbOptions.forEach(v => {
+                const opt = document.createElement('option');
+                opt.value = v;
+                opt.textContent = v;
+                verbSelect.appendChild(opt);
+            });
+
+            const timeSelect = document.getElementById('m1TimeSelect');
+            timeSelect.innerHTML = '<option value="" disabled selected>اِخْتَر السّاعَة</option>';
+            data.timeOptions.forEach(t => {
+                const opt = document.createElement('option');
+                opt.value = t;
+                opt.textContent = t;
+                timeSelect.appendChild(opt);
+            });
+        }
+
+        function checkMode1Dropdowns() {
+            const data = mode1Questions[mode1Index];
+            const selectedVerb = document.getElementById('m1VerbSelect').value;
+            const selectedTime = document.getElementById('m1TimeSelect').value;
+
+            if (selectedVerb === data.correctVerb && selectedTime === data.correctTime) {
+                mode1CorrectCount++;
+                updateScore(10);
+                showMode1Feedback('correct', data);
+            } else {
+                mode1WrongAttempts++;
+                if (mode1WrongAttempts === 1) {
+                    showMode1Feedback('wrong1', data);
+                } else {
+                    document.getElementById('m1VerbSelect').value = data.correctVerb;
+                    document.getElementById('m1TimeSelect').value = data.correctTime;
+                    showMode1Feedback('wrong2', data);
+                }
+            }
+        }
+
+        function showMode1Feedback(status, data) {
+            if (feedbackTimer) clearTimeout(feedbackTimer);
+
+            const modal = document.getElementById('feedbackModal');
+            const card = document.getElementById('feedbackCard');
+            const iconContainer = document.getElementById('feedbackIconContainer');
+            const icon = document.getElementById('feedbackIcon');
+            const titleEl = document.getElementById('feedbackTitle');
+            const descEl = document.getElementById('feedbackDesc');
+            const btn = document.getElementById('feedbackBtn');
+
+            if (status === 'correct') {
+                playSound('correct');
+                iconContainer.className = "w-20 h-20 bg-emerald-100 text-emerald-500 rounded-3xl flex items-center justify-center text-4xl mx-auto mb-4 shadow-inner";
+                icon.className = "fa-solid fa-check";
+                titleEl.textContent = "أَحْسَنْتَ";
+                descEl.textContent = "";
+                descEl.classList.add('hidden');
+                btn.classList.add('hidden');
+
+                modal.classList.remove('hidden');
+                setTimeout(() => {
+                    card.classList.remove('scale-95', 'opacity-0');
+                    card.classList.add('scale-100', 'opacity-100');
+                }, 50);
+
+                feedbackTimer = setTimeout(() => {
+                    closeFeedbackModal(() => {
+                        mode1Index++;
+                        if (mode1Index < mode1Questions.length) {
+                            loadMode1Question();
+                        } else {
+                            showActivityCompletionModal(1);
+                        }
+                    });
+                }, 1300);
+
+            } else if (status === 'wrong1') {
+                playSound('wrong');
+                iconContainer.className = "w-20 h-20 bg-rose-100 text-rose-500 rounded-3xl flex items-center justify-center text-4xl mx-auto mb-4 shadow-inner";
+                icon.className = "fa-solid fa-xmark";
+                titleEl.textContent = "خَطَأ";
+                descEl.textContent = "";
+                descEl.classList.add('hidden');
+                btn.textContent = "حاوِلْ مَرَّةً أُخْرى";
+                btn.classList.remove('hidden');
+
+                btn.onclick = () => {
+                    closeFeedbackModal();
+                };
+
+                modal.classList.remove('hidden');
+                setTimeout(() => {
+                    card.classList.remove('scale-95', 'opacity-0');
+                    card.classList.add('scale-100', 'opacity-100');
+                }, 50);
+
+            } else if (status === 'wrong2') {
+                playSound('wrong');
+                iconContainer.className = "w-20 h-20 bg-rose-100 text-rose-500 rounded-3xl flex items-center justify-center text-4xl mx-auto mb-4 shadow-inner";
+                icon.className = "fa-solid fa-xmark";
+                titleEl.textContent = "خَطَأ";
+                
+                const fullSentence = `${data.pronoun} ${data.correctVerb} ${data.middleText ? data.middleText + ' ' : ''}${data.correctTime}`;
+                descEl.textContent = `الإِجابَة الصَّحيحَة: ${fullSentence}`;
+                descEl.classList.remove('hidden');
+                btn.classList.add('hidden');
+
+                modal.classList.remove('hidden');
+                setTimeout(() => {
+                    card.classList.remove('scale-95', 'opacity-0');
+                    card.classList.add('scale-100', 'opacity-100');
+                }, 50);
+
+                feedbackTimer = setTimeout(() => {
+                    closeFeedbackModal(() => {
+                        mode1Index++;
+                        if (mode1Index < mode1Questions.length) {
+                            loadMode1Question();
+                        } else {
+                            showActivityCompletionModal(1);
+                        }
+                    });
+                }, 2500);
+            }
+        }
+
+        function closeFeedbackModal(onClosed) {
+            if (feedbackTimer) {
+                clearTimeout(feedbackTimer);
+                feedbackTimer = null;
+            }
+            const modal = document.getElementById('feedbackModal');
+            const card = document.getElementById('feedbackCard');
+
+            card.classList.remove('scale-100', 'opacity-100');
+            card.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                if (onClosed) onClosed();
+            }, 200);
+        }
+
+        /* ================= MODE 3 DATASETS & LOGIC ================= */
+        const mode3Datasets = [
+            [
+                { text: "اسْتَيْقَظْتُ في السّاعَة السّادِسَة صَباحًا.", timeOrder: 1 },
+                { text: "تَناوَلْتَ الفَطور في السّاعَة السّابِعَة إِلّا رُبْعًا.", timeOrder: 2 },
+                { text: "خَرَجَتْ مِن البَيْت في السّاعَة السّابِعَة وَالنِّصْف.", timeOrder: 3 },
+                { text: "ذَهَبْنا إِلى المَدْرَسَة في السّاعَة الثّامِنَة إِلّا ثُلُثًا.", timeOrder: 4 }
+            ],
+            [
+                { text: "صَلّى صَلاة الظُّهْر في السّاعَة الواحِدَة وَالرُّبْع.", timeOrder: 1 },
+                { text: "رَجَعْتِ إِلى البَيْت في السّاعَة الثّالِثَة وَالثُّلُث.", timeOrder: 2 },
+                { text: "لَعِبْنا مَع أَصْدِقائِنا في السّاعَة الرّابِعَة وَالثُّلُث.", timeOrder: 3 }
+            ],
+            [
+                { text: "قَرَأَتْ الكِتاب في السّاعَة الخامِسَة وَالنِّصْف.", timeOrder: 1 },
+                { text: "ذاكَرْتَ الدُّروس في السّاعَة التّاسِعَة وَالرُّبْع.", timeOrder: 2 },
+                { text: "نِمْتُ في السّاعَة الحادِيَة عَشْرَة.", timeOrder: 3 }
+            ]
+        ];
+        let mode3Index = 0;
+        let currentM3List = [];
+
+        function loadMode3Question() {
+            document.getElementById('m3ProgressText').textContent = `${toArabicNum(mode3Index + 1)} / ${toArabicNum(mode3Datasets.length)}`;
+            const dataset = mode3Datasets[mode3Index];
+            currentM3List = shuffleArray(dataset);
+            renderMode3List();
+        }
+
+        function renderMode3List() {
+            const container = document.getElementById('m3ListContainer');
+            container.innerHTML = '';
+
+            currentM3List.forEach((item, idx) => {
+                const card = document.createElement('div');
+                /* Dikey boyut ve iç boşluklar kısaltıldı */
+                card.className = 'flex items-center justify-between gap-2 sm:gap-4 px-3 py-2 sm:px-4 sm:py-2.5 bg-slate-50 border border-slate-200 rounded-2xl transition shadow-sm w-full';
+                card.innerHTML = `
+                    <div class="flex items-center gap-2.5 sm:gap-3.5 flex-1 min-w-0 pr-1">
+                        <span class="w-7 h-7 rounded-full bg-amber-100 text-amber-700 font-arial font-bold flex items-center justify-center shrink-0 text-xs sm:text-sm">
+                            ${toArabicNum(idx + 1)}
+                        </span>
+                        <span class="text-base sm:text-lg md:text-xl lg:text-2xl font-normal text-slate-800 leading-snug break-words flex-1">${item.text}</span>
+                    </div>
+                    <div class="flex flex-col gap-1 shrink-0">
+                        <button onclick="moveM3Item(${idx}, -1)" class="w-8 h-7 sm:w-9 sm:h-8 bg-white border border-slate-200 text-slate-600 rounded-xl flex items-center justify-center hover:bg-indigo-50 hover:text-indigo-600 transition shadow-sm ${idx === 0 ? 'opacity-30 pointer-events-none' : ''}">
+                            <i class="fa-solid fa-chevron-up text-xs sm:text-sm"></i>
+                        </button>
+                        <button onclick="moveM3Item(${idx}, 1)" class="w-8 h-7 sm:w-9 sm:h-8 bg-white border border-slate-200 text-slate-600 rounded-xl flex items-center justify-center hover:bg-indigo-50 hover:text-indigo-600 transition shadow-sm ${idx === currentM3List.length - 1 ? 'opacity-30 pointer-events-none' : ''}">
+                            <i class="fa-solid fa-chevron-down text-xs sm:text-sm"></i>
+                        </button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function moveM3Item(index, direction) {
+            playSound('pop');
+            const newIndex = index + direction;
+            if (newIndex >= 0 && newIndex < currentM3List.length) {
+                const temp = currentM3List[index];
+                currentM3List[index] = currentM3List[newIndex];
+                currentM3List[newIndex] = temp;
+                renderMode3List();
+            }
+        }
+
+        function checkMode3Order() {
+            let isCorrect = true;
+            for (let i = 0; i < currentM3List.length; i++) {
+                if (currentM3List[i].timeOrder !== i + 1) {
+                    isCorrect = false;
+                    break;
+                }
+            }
+
+            if (isCorrect) {
+                mode3CorrectCount++;
+                updateScore(15);
+                showFeedback(true, "رائِع!", "");
+            } else {
+                showFeedback(false, "حاوِلْ مَرَّةً أُخْرى", "");
+            }
+        }
+
+        /* ================= MODE 4 DATASET & LOGIC ================= */
+        const VERB_SETS = [
+            { name: "اِسْتَيْقَظَ", suffix: "مُبَكِّراً في الصَّباح.", forms: { ana: { pronoun: 'أَنا', verb: 'اسْتَيْقَظْتُ' }, anta: { pronoun: 'أَنْتَ', verb: 'اسْتَيْقَظْتَ' }, anti: { pronoun: 'أَنْتِ', verb: 'اسْتَيْقَظْتِ' }, huwa: { pronoun: 'هُو', verb: 'اسْتَيْقَظَ' }, hiya: { pronoun: 'هِي', verb: 'اسْتَيْقَظَتْ' }, nahnu: { pronoun: 'نَحْنُ', verb: 'اسْتَيْقَظْنا' } } },
+            { name: "ذَهَبَ", suffix: "إِلى المَدْرَسَة.", forms: { ana: { pronoun: 'أَنا', verb: 'ذَهَبْتُ' }, anta: { pronoun: 'أَنْتَ', verb: 'ذَهَبْتَ' }, anti: { pronoun: 'أَنْتِ', verb: 'ذَهَبْتِ' }, huwa: { pronoun: 'هُو', verb: 'ذَهَبَ' }, hiya: { pronoun: 'هِي', verb: 'ذَهَبَتْ' }, nahnu: { pronoun: 'نَحْنُ', verb: 'ذَهَبْنا' } } },
+            { name: "رَجَعَ", suffix: "إِلى البَيْت.", forms: { ana: { pronoun: 'أَنا', verb: 'رَجَعْتُ' }, anta: { pronoun: 'أَنْتَ', verb: 'رَجَعْتَ' }, anti: { pronoun: 'أَنْتِ', verb: 'رَجَعْتِ' }, huwa: { pronoun: 'هُو', verb: 'رَجَعَ' }, hiya: { pronoun: 'هِي', verb: 'رَجَعَتْ' }, nahnu: { pronoun: 'نَحْنُ', verb: 'رَجَعْنا' } } },
+            { name: "تَناوَلَ", suffix: "الفَطور.", forms: { ana: { pronoun: 'أَنا', verb: 'تَناوَلْتُ' }, anta: { pronoun: 'أَنْتَ', verb: 'تَناوَلْتَ' }, anti: { pronoun: 'أَنْتِ', verb: 'تَناوَلْتِ' }, huwa: { pronoun: 'هُو', verb: 'تَناوَلَ' }, hiya: { pronoun: 'هِي', verb: 'تَناوَلَتْ' }, nahnu: { pronoun: 'نَحْنُ', verb: 'تَناوَلْنا' } } },
+            { name: "رَتَّبَ", suffix: "الغُرْفَة.", forms: { ana: { pronoun: 'أَنا', verb: 'رَتَّبْتُ' }, anta: { pronoun: 'أَنْتَ', verb: 'رَتَّبْتَ' }, anti: { pronoun: 'أَنْتِ', verb: 'رَتَّبْتِ' }, huwa: { pronoun: 'هُو', verb: 'رَتَّبَ' }, hiya: { pronoun: 'هِي', verb: 'رَتَّبَتْ' }, nahnu: { pronoun: 'نَحْنُ', verb: 'رَتَّبْنا' } } },
+            { name: "تَوَضَّأَ", suffix: "قَبْل الصَّلاة.", forms: { ana: { pronoun: 'أَنا', verb: 'تَوَضَّأْتُ' }, anta: { pronoun: 'أَنْتَ', verb: 'تَوَضَّأْتَ' }, anti: { pronoun: 'أَنْتِ', verb: 'تَوَضَّأْتِ' }, huwa: { pronoun: 'هُو', verb: 'تَوَضَّأَ' }, hiya: { pronoun: 'هِي', verb: 'تَوَضَّأَتْ' }, nahnu: { pronoun: 'نَحْنُ', verb: 'تَوَضَّأْنا' } } },
+            { name: "صَلّى", suffix: "الفَجْر في المَسْجِد.", forms: { ana: { pronoun: 'أَنا', verb: 'صَلَّيْتُ' }, anta: { pronoun: 'أَنْتَ', verb: 'صَلَّيْتَ' }, anti: { pronoun: 'أَنْتِ', verb: 'صَلَّيْتِ' }, huwa: { pronoun: 'هُو', verb: 'صَلّى' }, hiya: { pronoun: 'هِي', verb: 'صَلَّتْ' }, nahnu: { pronoun: 'نَحْنُ', verb: 'صَلَّيْنا' } } },
+            { name: "دَعا", suffix: "بَعْد الصَّلاة.", forms: { ana: { pronoun: 'أَنا', verb: 'دَعَوْتُ' }, anta: { pronoun: 'أَنْتَ', verb: 'دَعَوْتَ' }, anti: { pronoun: 'أَنْتِ', verb: 'دَعَوْتِ' }, huwa: { pronoun: 'هُو', verb: 'دَعا' }, hiya: { pronoun: 'هِي', verb: 'دَعَتْ' }, nahnu: { pronoun: 'نَحْنُ', verb: 'دَعَوْنا' } } },
+            { name: "لَعِبَ", suffix: "في حَديقَة المَدْرَسَة.", forms: { ana: { pronoun: 'أَنا', verb: 'لَعِبْتُ' }, anta: { pronoun: 'أَنْتَ', verb: 'لَعِبْتَ' }, anti: { pronoun: 'أَنْتِ', verb: 'لَعِبْتِ' }, huwa: { pronoun: 'هُو', verb: 'لَعِبَ' }, hiya: { pronoun: 'هِي', verb: 'لَعِبَتْ' }, nahnu: { pronoun: 'نَحْنُ', verb: 'لَعِبْنَا' } } },
+            { name: "خَرَجَ", suffix: "مِن البَيْت.", forms: { ana: { pronoun: 'أَنا', verb: 'خَرَجْتُ' }, anta: { pronoun: 'أَنْتَ', verb: 'خَرَجْتَ' }, anti: { pronoun: 'أَنْتِ', verb: 'خَرَجْتِ' }, huwa: { pronoun: 'هُو', verb: 'خَرَجَ' }, hiya: { pronoun: 'هِي', verb: 'خَرَجَتْ' }, nahnu: { pronoun: 'نَحْنُ', verb: 'خَرَجْنا' } } },
+            { name: "تَعَلَّمَ", suffix: "العَرَبِيَّة.", forms: { ana: { pronoun: 'أَنا', verb: 'تَعَلَّمْتُ' }, anta: { pronoun: 'أَنْتَ', verb: 'تَعَلَّمْتَ' }, anti: { pronoun: 'أَنْتِ', verb: 'تَعَلَّمْتِ' }, huwa: { pronoun: 'هُو', verb: 'تَعَلَّمَ' }, hiya: { pronoun: 'هِي', verb: 'تَعَلَّمَتْ' }, nahnu: { pronoun: 'نَحْنُ', verb: 'تَعَلَّمْنا' } } },
+            { name: "ذاكَرَ", suffix: "الدُّروس في المَكْتَبَة.", forms: { ana: { pronoun: 'أَنا', verb: 'ذاكَرْتُ' }, anta: { pronoun: 'أَنْتَ', verb: 'ذاكَرْتَ' }, anti: { pronoun: 'أَنْتِ', verb: 'ذاكَرْتِ' }, huwa: { pronoun: 'هُو', verb: 'ذاكَرَ' }, hiya: { pronoun: 'هِي', verb: 'ذاكَرَتْ' }, nahnu: { pronoun: 'نَحْنُ', verb: 'ذاكَرْنَا' } } },
+            { name: "نامَ", suffix: "مُبَكِّرًا في المَساء.", forms: { ana: { pronoun: 'أَنا', verb: 'نِمْتُ' }, anta: { pronoun: 'أَنْتَ', verb: 'نِمْتَ' }, anti: { pronoun: 'أَنْتِ', verb: 'نِمْتِ' }, huwa: { pronoun: 'هُو', verb: 'نامَ' }, hiya: { pronoun: 'هِي', verb: 'نامَتْ' }, nahnu: { pronoun: 'نَحْنُ', verb: 'نِمْنا' } } },
+            { name: "قَرَأَ", suffix: "القُرْآن الكَريم قَبْل النَّوْم.", forms: { ana: { pronoun: 'أَنا', verb: 'قَرَأْتُ' }, anta: { pronoun: 'أَنْتَ', verb: 'قَرَأْتَ' }, anti: { pronoun: 'أَنْتِ', verb: 'قَرَأْتِ' }, huwa: { pronoun: 'هُو', verb: 'قَرَأَ' }, hiya: { pronoun: 'هِي', verb: 'قَرَأَتْ' }, nahnu: { pronoun: 'نَحْنُ', verb: 'قَرَأْنا' } } }
+        ];
+
+        let m4Level1Data = [];
+        let m4Level2Data = [];
+        let m4CurrentLevel = 1;
+        let m4CurrentIndex = 0;
+        let m4SelectedLetters = [];
+        let m4CurrentWordLetters = [];
+        let m4ScrambledBank = [];
+        let m4IsProcessing = false;
+        let m4WrongAttempts = 0;
+
+        const TILE_COLORS = [
+            'bg-rose-100 text-rose-700 border-rose-200 hover:bg-rose-200',
+            'bg-sky-100 text-sky-700 border-sky-200 hover:bg-sky-200',
+            'bg-emerald-100 text-emerald-700 border-emerald-200 hover:bg-emerald-200',
+            'bg-purple-100 text-purple-700 border-purple-200 hover:bg-purple-200',
+            'bg-amber-100 text-amber-700 border-amber-200 hover:bg-amber-200',
+            'bg-teal-100 text-teal-700 border-teal-200 hover:bg-teal-200',
+            'bg-indigo-100 text-indigo-700 border-indigo-200 hover:bg-indigo-200'
+        ];
+
+        function generatePronounSequence(totalCount) {
+            const pronouns = ['ana', 'anta', 'anti', 'huwa', 'hiya', 'nahnu'];
+            let result = [];
+            
+            while (result.length < totalCount) {
+                let currentSet = shuffleArray(pronouns);
+                if (result.length > 0 && currentSet[0] === result[result.length - 1]) {
+                    for (let i = 1; i < currentSet.length; i++) {
+                        if (currentSet[i] !== result[result.length - 1]) {
+                            [currentSet[0], currentSet[i]] = [currentSet[i], currentSet[0]];
+                            break;
+                        }
+                    }
+                }
+                result = result.concat(currentSet);
+            }
+            return result.slice(0, totalCount);
+        }
+
+        function generateGameLevels() {
+            const shuffledVerbs = shuffleArray(VERB_SETS);
+            const pronounSeq = generatePronounSequence(shuffledVerbs.length);
+
+            const level1Verbs = shuffledVerbs.slice(0, 9);
+            const level2Verbs = shuffledVerbs.slice(9, 17);
+
+            m4Level1Data = level1Verbs.map((item, idx) => {
+                const pronounKey = pronounSeq[idx];
+                const formData = item.forms[pronounKey];
+                return { pronoun: formData.pronoun, verb: formData.verb, suffix: item.suffix };
+            });
+
+            m4Level2Data = level2Verbs.map((item, idx) => {
+                const pronounKey = pronounSeq[9 + idx];
+                const formData = item.forms[pronounKey];
+                return { pronoun: formData.pronoun, verb: formData.verb, suffix: item.suffix };
+            });
+        }
+
+        function initM4Game() {
+            generateGameLevels();
+            m4CurrentLevel = 1;
+            m4CurrentIndex = 0;
+            loadM4Question();
+        }
+
+        function loadM4Question() {
+            m4IsProcessing = false;
+            const dataList = m4CurrentLevel === 1 ? m4Level1Data : m4Level2Data;
+            const currentData = dataList[m4CurrentIndex];
+
+            m4WrongAttempts = 0;
+            document.getElementById('m4BtnShowSolution').classList.add('hidden');
+
+            document.getElementById('m4SentencePrefix').textContent = currentData.pronoun;
+            document.getElementById('m4SentenceSuffix').textContent = currentData.suffix;
+
+            const levelName = m4CurrentLevel === 1 ? 'المُسْتَوى الأَوَّل' : 'المُسْتَوى الثَّاني';
+            document.getElementById('m4LevelSubtitle').textContent = levelName;
+
+            const progressString = `${toArabicNum(m4CurrentIndex + 1)} / ${toArabicNum(dataList.length)}`;
+            document.getElementById('m4ProgressText').textContent = progressString;
+
+            m4SelectedLetters = [];
+            renderM4AssembledWord();
+
+            m4CurrentWordLetters = splitArabicGraphemes(currentData.verb);
+            
+            const rawBank = m4CurrentWordLetters.map((char, i) => ({
+                id: i,
+                letter: char,
+                colorClass: TILE_COLORS[i % TILE_COLORS.length]
+            }));
+
+            let shuffled = shuffleArray(rawBank);
+            if (rawBank.length > 1) {
+                while (shuffled.map(s => s.letter).join('') === currentData.verb) {
+                    shuffled = shuffleArray(rawBank);
+                }
+            }
+            m4ScrambledBank = shuffled;
+
+            renderM4LetterBank();
+        }
+
+        function renderM4LetterBank() {
+            const letterBank = document.getElementById('m4LetterBank');
+            letterBank.innerHTML = '';
+            
+            m4ScrambledBank.forEach(item => {
+                const isSelected = m4SelectedLetters.some(s => s.id === item.id);
+
+                const tile = document.createElement('button');
+                tile.className = `tile-card min-w-[64px] h-20 sm:min-w-[88px] sm:h-26 px-3.5 py-1 rounded-2xl font-normal text-4xl sm:text-5xl border-2 flex items-center justify-center leading-none ${item.colorClass} ${isSelected ? 'opacity-20 pointer-events-none scale-90' : 'cursor-pointer'}`;
+                tile.textContent = item.letter;
+
+                tile.addEventListener('click', () => selectM4Letter(item));
+                letterBank.appendChild(tile);
+            });
+        }
+
+        function selectM4Letter(item) {
+            if (m4IsProcessing) return;
+            playSound('pop');
+            m4SelectedLetters.push(item);
+            renderM4AssembledWord();
+            renderM4LetterBank();
+        }
+
+        function deselectM4Letter(indexInSelected) {
+            if (m4IsProcessing) return;
+            playSound('unpop');
+            m4SelectedLetters.splice(indexInSelected, 1);
+            renderM4AssembledWord();
+            renderM4LetterBank();
+        }
+
+        function renderM4AssembledWord() {
+            const assembledLetters = document.getElementById('m4AssembledLetters');
+            const placeholderText = document.getElementById('m4PlaceholderText');
+            assembledLetters.innerHTML = '';
+
+            if (m4SelectedLetters.length === 0) {
+                placeholderText.classList.remove('hidden');
+            } else {
+                placeholderText.classList.add('hidden');
+
+                m4SelectedLetters.forEach((item, idx) => {
+                    const charSlot = document.createElement('span');
+                    charSlot.className = 'inline-flex items-center justify-center min-w-[36px] sm:min-w-[48px] md:min-w-[56px] h-12 sm:h-16 md:h-20 px-1 sm:px-2 bg-white rounded-2xl border-2 border-teal-200 text-teal-700 font-normal text-2xl sm:text-3xl md:text-4xl shadow-sm hover:bg-rose-50 hover:text-rose-600 hover:border-rose-300 transition cursor-pointer bounce-anim leading-none';
+                    charSlot.textContent = item.letter;
+
+                    charSlot.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        deselectM4Letter(idx);
+                    });
+
+                    assembledLetters.appendChild(charSlot);
+                });
+            }
+        }
+
+        function checkM4Answer() {
+            if (m4IsProcessing) return;
+
+            const dataList = m4CurrentLevel === 1 ? m4Level1Data : m4Level2Data;
+            const targetVerb = dataList[m4CurrentIndex].verb;
+            const formedVerb = m4SelectedLetters.map(s => s.letter).join('');
+
+            const targetSlotContainer = document.getElementById('m4TargetSlotContainer');
+
+            if (formedVerb === targetVerb) {
+                m4IsProcessing = true;
+                playSound('correct');
+                updateScore(10);
+
+                targetSlotContainer.classList.add('bg-emerald-100', 'border-emerald-400', 'text-emerald-700');
+                
+                setTimeout(() => {
+                    targetSlotContainer.classList.remove('bg-emerald-100', 'border-emerald-400', 'text-emerald-700');
+                    m4CurrentIndex++;
+
+                    if (m4CurrentIndex < dataList.length) {
+                        loadM4Question();
+                    } else {
+                        showActivityCompletionModal(4);
+                    }
+                }, 800);
+
+            } else {
+                m4IsProcessing = true;
+                playSound('wrong');
+                m4WrongAttempts++;
+
+                targetSlotContainer.classList.add('shake-anim', 'border-rose-400', 'bg-rose-50');
+
+                if (m4WrongAttempts >= 2) {
+                    document.getElementById('m4BtnShowSolution').classList.remove('hidden');
+                }
+
+                setTimeout(() => {
+                    targetSlotContainer.classList.remove('shake-anim', 'border-rose-400', 'bg-rose-50');
+                    m4IsProcessing = false;
+                }, 500);
+            }
+        }
+
+        function revealM4Solution() {
+            if (m4IsProcessing) return;
+            m4IsProcessing = true;
+
+            m4SelectedLetters = [];
+            const usedIds = new Set();
+
+            m4CurrentWordLetters.forEach(char => {
+                const item = m4ScrambledBank.find(b => b.letter === char && !usedIds.has(b.id));
+                if (item) {
+                    usedIds.add(item.id);
+                    m4SelectedLetters.push(item);
+                }
+            });
+
+            renderM4AssembledWord();
+            renderM4LetterBank();
+
+            playSound('correct');
+            const targetSlotContainer = document.getElementById('m4TargetSlotContainer');
+            targetSlotContainer.classList.add('bg-emerald-100', 'border-emerald-400', 'text-emerald-700');
+            document.getElementById('m4BtnShowSolution').classList.add('hidden');
+
+            setTimeout(() => {
+                targetSlotContainer.classList.remove('bg-emerald-100', 'border-emerald-400', 'text-emerald-700');
+                m4CurrentIndex++;
+
+                const dataList = m4CurrentLevel === 1 ? m4Level1Data : m4Level2Data;
+                if (m4CurrentIndex < dataList.length) {
+                    loadM4Question();
+                } else {
+                    showActivityCompletionModal(4);
+                }
+            }, 1200);
+        }
+
+        function resetM4Selection() {
+            if (m4IsProcessing) return;
+            if (m4SelectedLetters.length > 0) {
+                playSound('unpop');
+                m4SelectedLetters = [];
+                renderM4AssembledWord();
+                renderM4LetterBank();
+            }
+        }
+
+        /* ================= COMPLETION MODAL & NAVIGATION ================= */
+        function showActivityCompletionModal(modeNum) {
+            exitFullscreenIfActive();
+
+            const modal = document.getElementById('activityCompletionModal');
+            const card = document.getElementById('completionCard');
+            const titleEl = document.getElementById('completionTitle');
+            const descEl = document.getElementById('completionDesc');
+            const scoreEl = document.getElementById('completionScore');
+            const correctEl = document.getElementById('completionCorrect');
+            const btnNextText = document.getElementById('btnCompletionNextText');
+
+            scoreEl.textContent = toArabicNum(score);
+            btnNextText.textContent = 'القائِمَة الرَّئيسِيَّة';
+
+            if (modeNum === 1) {
+                titleEl.textContent = 'أَحْسَنْت!';
+                descEl.textContent = '';
+                correctEl.textContent = `${toArabicNum(mode1CorrectCount)} / ${toArabicNum(mode1Questions.length)}`;
+            } else if (modeNum === 3) {
+                titleEl.textContent = 'أَحْسَنْت!';
+                descEl.textContent = '';
+                correctEl.textContent = `${toArabicNum(mode3CorrectCount)} / ${toArabicNum(mode3Datasets.length)}`;
+            } else if (modeNum === 4) {
+                titleEl.textContent = 'أَحْسَنْت!';
+                descEl.textContent = '';
+                const totalM4 = m4CurrentLevel === 1 ? m4Level1Data.length : m4Level2Data.length;
+                correctEl.textContent = `${toArabicNum(totalM4)} / ${toArabicNum(totalM4)}`;
+            }
+
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                card.classList.remove('scale-95', 'opacity-0');
+                card.classList.add('scale-100', 'opacity-100');
+            }, 50);
+        }
+
+        function hideActivityCompletionModal() {
+            const modal = document.getElementById('activityCompletionModal');
+            const card = document.getElementById('completionCard');
+
+            card.classList.remove('scale-100', 'opacity-100');
+            card.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 200);
+        }
+
+        function restartCurrentActivity() {
+            hideActivityCompletionModal();
+            if (currentMode === 1) {
+                mode1Index = 0;
+                mode1CorrectCount = 0;
+                loadMode1Question();
+            } else if (currentMode === 3) {
+                mode3Index = 0;
+                mode3CorrectCount = 0;
+                loadMode3Question();
+            } else if (currentMode === 4) {
+                m4CurrentIndex = 0;
+                loadM4Question();
+            }
+        }
+
+        function goToHomeFromCompletion() {
+            hideActivityCompletionModal();
+            currentMode = 0;
+            playSound('pop');
+
+            if (currentInstructionAudio) {
+                currentInstructionAudio.pause();
+                currentInstructionAudio.currentTime = 0;
+            }
+
+            exitFullscreenIfActive();
+            showScreen('homeScreen');
+        }
+
+        let lastFeedbackSuccess = false;
+
+        function showFeedback(isSuccess, title, desc) {
+            if (feedbackTimer) clearTimeout(feedbackTimer);
+            lastFeedbackSuccess = isSuccess;
+            const modal = document.getElementById('feedbackModal');
+            const card = document.getElementById('feedbackCard');
+            const iconContainer = document.getElementById('feedbackIconContainer');
+            const icon = document.getElementById('feedbackIcon');
+            const btn = document.getElementById('feedbackBtn');
+            const descEl = document.getElementById('feedbackDesc');
+
+            document.getElementById('feedbackTitle').textContent = title;
+            descEl.textContent = desc;
+            descEl.classList.remove('hidden');
+
+            btn.classList.remove('hidden');
+            btn.textContent = "مُتابَعَة";
+            btn.onclick = closeFeedback;
+
+            if (isSuccess) {
+                playSound('correct');
+                iconContainer.className = "w-20 h-20 bg-emerald-100 text-emerald-500 rounded-3xl flex items-center justify-center text-4xl mx-auto mb-4 shadow-inner";
+                icon.className = "fa-solid fa-check";
+            } else {
+                playSound('wrong');
+                iconContainer.className = "w-20 h-20 bg-rose-100 text-rose-500 rounded-3xl flex items-center justify-center text-4xl mx-auto mb-4 shadow-inner";
+                icon.className = "fa-solid fa-xmark";
+            }
+
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                card.classList.remove('scale-95', 'opacity-0');
+                card.classList.add('scale-100', 'opacity-100');
+            }, 50);
+        }
+
+        function closeFeedback() {
+            closeFeedbackModal(() => {
+                if (lastFeedbackSuccess) {
+                    if (currentMode === 3) {
+                        mode3Index++;
+                        if (mode3Index < mode3Datasets.length) {
+                            loadMode3Question();
+                        } else {
+                            showActivityCompletionModal(3);
+                        }
+                    }
+                }
+            });
+        }
+
+        /* ================= EVENT LISTENERS ================= */
+        document.getElementById('btnHome').addEventListener('click', () => {
+            currentMode = 0;
+            playSound('pop');
+
+            if (currentInstructionAudio) {
+                currentInstructionAudio.pause();
+                currentInstructionAudio.currentTime = 0;
+            }
+
+            exitFullscreenIfActive();
+            showScreen('homeScreen');
+        });
+
+        document.getElementById('btnSound').addEventListener('click', () => {
+            soundEnabled = !soundEnabled;
+            if (!soundEnabled && currentInstructionAudio) {
+                currentInstructionAudio.pause();
+            }
+            document.getElementById('btnSound').innerHTML = soundEnabled 
+                ? '<i class="fa-solid fa-volume-high"></i>' 
+                : '<i class="fa-solid fa-volume-xmark text-rose-500"></i>';
+        });
+
+        document.getElementById('btnFullscreen').addEventListener('click', () => {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(err => {});
+            } else {
+                exitFullscreenIfActive();
+            }
+        });
+    </script>
+</body>
+</html>

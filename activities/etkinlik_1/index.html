@@ -1,0 +1,1641 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="h-full bg-slate-50 text-slate-700">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>بَوَّابَةُ الأَنْشِطَةِ التَّفاعُلِيَّةِ</title>
+    
+    <!-- Load Tailwind CSS -->
+    <script src="../../vendor/tailwindcss.js"></script>
+    
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="../../vendor/fontawesome/css/all.min.css">
+    
+    <!-- Canvas Confetti -->
+    <script src="../../vendor/confetti.min.js"></script>
+
+    <style>
+        @font-face {
+            font-family: 'Arakom';
+            src: url('arakom.ttf') format('truetype');
+            font-weight: normal;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        * {
+            box-sizing: border-box;
+            touch-action: manipulation;
+        }
+
+        body {
+            font-family: 'Arakom', Arial, sans-serif !important;
+            user-select: none;
+            -webkit-user-select: none;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+        }
+
+        .digit-font {
+            font-family: Arial, sans-serif !important;
+        }
+
+        /* PASTEL GRADIENT BACKGROUNDS */
+        .portal-bg {
+            background-color: #f8fafc;
+            background-image: 
+                radial-gradient(at 0% 0%, hsla(34, 80%, 88%, 0.8) 0, transparent 50%), 
+                radial-gradient(at 50% 0%, hsla(200, 60%, 88%, 0.8) 0, transparent 50%), 
+                radial-gradient(at 100% 0%, hsla(160, 50%, 88%, 0.8) 0, transparent 50%);
+            background-size: 100% 300px;
+            background-repeat: no-repeat;
+        }
+
+        .game-card {
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            transform-style: preserve-3d;
+        }
+        
+        .game-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.05), 0 10px 10px -5px rgba(0, 0, 0, 0.02);
+        }
+
+        .game-card:active {
+            transform: translateY(-2px) scale(0.98);
+        }
+
+        .icon-container {
+            transition: transform 0.3s ease;
+        }
+        
+        .game-card:hover .icon-container {
+            transform: scale(1.1) rotate(-5deg);
+        }
+
+        @keyframes slideUpFade {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .animate-slide-up {
+            animation: slideUpFade 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            opacity: 0;
+        }
+
+        .delay-100 { animation-delay: 100ms; }
+        .delay-200 { animation-delay: 200ms; }
+        .delay-300 { animation-delay: 300ms; }
+        
+        .app-border { border-radius: 1.5rem; }
+
+        .bg-arabesque {
+            background-image: radial-gradient(rgba(186, 230, 253, 0.4) 2px, transparent 2px), radial-gradient(rgba(253, 164, 175, 0.3) 2px, transparent 2px);
+            background-size: 40px 40px;
+            background-position: 0 0, 20px 20px;
+        }
+
+        .floating-letter {
+            position: absolute;
+            font-family: 'Arakom', Arial, sans-serif;
+            user-select: none;
+            pointer-events: none;
+            font-weight: bold;
+            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.02));
+            animation: floatAnim 9s ease-in-out infinite alternate;
+        }
+
+        @keyframes floatAnim {
+            0% { transform: translateY(0px) rotate(0deg) scale(1); }
+            50% { transform: translateY(-18px) rotate(6deg) scale(1.08); }
+            100% { transform: translateY(12px) rotate(-6deg) scale(0.95); }
+        }
+
+        @keyframes spinSlow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .animate-spin-slow { animation: spinSlow 60s linear infinite; }
+
+        .delay-a { animation-delay: 0s; animation-duration: 8s; }
+        .delay-b { animation-delay: 2s; animation-duration: 11s; }
+        .delay-c { animation-delay: 4s; animation-duration: 9s; }
+        .delay-d { animation-delay: 1s; animation-duration: 12s; }
+        .delay-e { animation-delay: 3s; animation-duration: 10s; }
+
+        /* --- ACTIVITY 1 SPECIFIC STYLES --- */
+        #act1-app-e1 {
+            background-color: #f0f9ff; /* Soft pastel blue bg */
+            color: #0c4a6e;
+            background-image: radial-gradient(circle at center, #ffffff 0%, #e0f2fe 100%);
+        }
+
+        .skill-btn {
+            background: linear-gradient(145deg, #ffffff, #f1f5f9);
+            border: 3.5px solid #cbd5e1;
+            border-radius: 1.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.15s ease-in-out;
+            box-shadow: 0 5px 0 #cbd5e1, 0 10px 15px rgba(0,0,0,0.05);
+            overflow: hidden;
+            position: relative;
+            padding: 0.5rem;
+            width: 100%;
+            height: 100%;
+            max-height: 100%;
+        }
+
+        .skill-btn img { width: 100%; height: 100%; max-height: 100%; object-fit: contain; border-radius: 0.75rem; }
+        .skill-btn:hover:not(:disabled) { transform: translateY(-4px); border-color: #93c5fd; }
+        .skill-btn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 2px 0 #cbd5e1, 0 4px 6px rgba(0,0,0,0.05); }
+        .skill-btn:disabled { opacity: 0.7; cursor: not-allowed; }
+
+        .message-popup {
+            position: absolute;
+            top: 45%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: clamp(2rem, 7vw, 4rem);
+            font-weight: 900;
+            text-shadow: 0 4px 10px rgba(255,255,255,0.9), 0 2px 4px rgba(0,0,0,0.1);
+            opacity: 0;
+            pointer-events: none;
+            z-index: 50;
+            transition: opacity 0.3s, transform 0.3s;
+            white-space: nowrap;
+        }
+
+        .message-popup.show { opacity: 1; transform: translate(-50%, -60%); animation: floatUpE1 1s ease-out forwards; }
+        @keyframes floatUpE1 { 0% { transform: translate(-50%, -50%) scale(0.6); opacity: 0; } 20% { transform: translate(-50%, -60%) scale(1.2); opacity: 1; } 80% { transform: translate(-50%, -70%) scale(1); opacity: 1; } 100% { transform: translate(-50%, -80%) scale(1); opacity: 0; } }
+
+        .listen-btn-3d {
+            background: linear-gradient(135deg, #ffffff 0%, #fef08a 50%, #fde047 100%);
+            border: 3.5px solid #ca8a04;
+            box-shadow: 0 8px 0 #ca8a04, 0 12px 22px rgba(202, 138, 4, 0.2);
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+        .listen-btn-3d:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 11px 0 #ca8a04, 0 16px 26px rgba(202, 138, 4, 0.25);
+        }
+        .listen-btn-3d:active {
+            transform: translateY(4px);
+            box-shadow: 0 3px 0 #ca8a04, 0 6px 10px rgba(202, 138, 4, 0.15);
+        }
+
+        /* --- ACTIVITY 2 SPECIFIC STYLES --- */
+        #act2-app-e1 {
+            background-color: #f0fdf4; /* Soft pastel green bg */
+            background-image: radial-gradient(circle at center, #ffffff 0%, #ecfdf5 100%);
+        }
+        .audio-wave-bar {
+            animation: wave 1s ease-in-out infinite alternate;
+        }
+        @keyframes wave {
+            0% { height: 20%; }
+            100% { height: 100%; }
+        }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            border: 2px solid rgba(255, 255, 255, 0.9);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.03), 0 8px 10px -6px rgba(0, 0, 0, 0.01);
+        }
+    </style>
+</head>
+
+<body class="h-full w-full flex flex-col antialiased selection:bg-amber-200 selection:text-amber-900 bg-slate-50 overflow-x-hidden">
+
+    <!-- ================================================================= -->
+    <!-- SCREEN 0: MAIN PORTAL HOME PAGE                                    -->
+    <!-- ================================================================= -->
+    <div id="portal-home" class="min-h-screen w-full flex flex-col items-center justify-center p-4 sm:p-8 text-slate-700 bg-arabesque portal-bg relative overflow-x-hidden">
+
+        <!-- Background Arabic Letters and Geometrics -->
+        <div class="fixed inset-0 overflow-hidden pointer-events-none z-0">
+            <div class="floating-letter delay-a text-8xl sm:text-9xl top-[8%] left-[6%] text-amber-300/35">ض</div>
+            <div class="floating-letter delay-b text-8xl sm:text-9xl top-[65%] left-[4%] text-pink-300/30">ق</div>
+            <div class="floating-letter delay-c text-7xl sm:text-8xl top-[15%] right-[6%] text-teal-300/30">ش</div>
+            <div class="floating-letter delay-d text-8xl sm:text-9xl top-[72%] right-[5%] text-sky-300/30">ع</div>
+            <div class="floating-letter delay-e text-7xl sm:text-8xl top-[42%] right-[10%] text-amber-200/40">ن</div>
+            <div class="floating-letter delay-a text-7xl sm:text-8xl top-[82%] left-[42%] text-cyan-300/35">و</div>
+            <div class="floating-letter delay-c text-6xl sm:text-7xl top-[4%] left-[45%] text-emerald-300/30">أ</div>
+            <div class="floating-letter delay-b text-7xl sm:text-8xl top-[38%] left-[10%] text-rose-300/30">م</div>
+            
+            <svg class="absolute -top-24 -left-24 w-96 h-96 opacity-[0.1] text-sky-300 animate-spin-slow" viewBox="0 0 200 200" fill="currentColor">
+                <path d="M100 0 L120 40 L160 20 L140 60 L180 80 L140 100 L180 120 L140 140 L160 180 L120 160 L100 200 L80 160 L40 180 L60 140 L20 120 L60 100 L20 80 L60 60 L40 20 L80 40 Z" />
+            </svg>
+            <svg class="absolute -bottom-28 -right-28 w-[30rem] h-[30rem] opacity-[0.1] text-emerald-300 animate-spin-slow" style="animation-direction: reverse;" viewBox="0 0 200 200" fill="currentColor">
+                <path d="M100 0 L120 40 L160 20 L140 60 L180 80 L140 100 L180 120 L140 140 L160 180 L120 160 L100 200 L80 160 L40 180 L60 140 L20 120 L60 100 L20 80 L60 60 L40 20 L80 40 Z" />
+            </svg>
+        </div>
+
+        <main class="w-full max-w-4xl mx-auto relative z-10">
+            <header class="text-center mb-10 sm:mb-14 animate-slide-up delay-100">
+                <h1 class="text-6xl sm:text-7xl md:text-8xl font-black text-slate-700 tracking-tight drop-shadow-md" style="text-shadow: 0 0 10px rgba(255,255,255,1), 0 0 20px rgba(255,255,255,1), 0 0 30px rgba(255,255,255,0.8), 0 0 50px rgba(255,255,255,0.7);">
+                    أَهْلًا وَسَهْلًا
+                </h1>
+            </header>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 px-2 sm:px-0">
+                <!-- Activity 1 Card (Pastel Blue) -->
+                <div onclick="openActivityModule(1)" class="game-card app-border bg-white p-6 sm:p-8 border-4 border-white hover:border-sky-300 flex flex-col items-center text-center group relative overflow-hidden animate-slide-up delay-200 cursor-pointer shadow-lg shadow-sky-100">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-sky-100 to-transparent rounded-bl-full opacity-60 -mr-10 -mt-10 transition-transform group-hover:scale-110"></div>
+                    <div class="relative z-10 w-full flex flex-col items-center">
+                        <div class="icon-container w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-gradient-to-br from-sky-200 to-blue-300 text-sky-800 flex items-center justify-center text-4xl sm:text-5xl shadow-inner mb-6 shadow-sky-300/40 border border-white">
+                            <i class="fa-solid fa-image"></i>
+                        </div>
+                        <div class="inline-block px-4 py-1.5 rounded-xl bg-sky-50 text-sky-600 text-xs font-black mb-3 uppercase tracking-wider border border-sky-100">
+                            النَّشاط الأَوَّل
+                        </div>
+                        <h2 class="text-2xl sm:text-3xl font-black text-slate-700 mb-6">اِسْتَمِعْ وَاخْتَر الصّورَة.</h2>
+                        <div class="w-full py-4 sm:py-5 rounded-2xl bg-sky-50 text-sky-700 font-black text-2xl sm:text-3xl group-hover:bg-sky-300 group-hover:text-sky-900 transition-colors duration-300 flex items-center justify-center gap-3">
+                            <span>اِبْدَأْ</span>
+                            <i class="fa-solid fa-arrow-left text-xl sm:text-2xl transition-transform group-hover:-translate-x-2"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Activity 2 Card (Pastel Green) -->
+                <div onclick="openActivityModule(2)" class="game-card app-border bg-white p-6 sm:p-8 border-4 border-white hover:border-emerald-300 flex flex-col items-center text-center group relative overflow-hidden animate-slide-up delay-300 cursor-pointer shadow-lg shadow-emerald-100">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-emerald-100 to-transparent rounded-bl-full opacity-60 -mr-10 -mt-10 transition-transform group-hover:scale-110"></div>
+                    <div class="relative z-10 w-full flex flex-col items-center">
+                        <div class="icon-container w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-gradient-to-br from-emerald-200 to-teal-300 text-emerald-800 flex items-center justify-center text-4xl sm:text-5xl shadow-inner mb-6 shadow-emerald-300/40 border border-white">
+                            <i class="fa-solid fa-video"></i>
+                        </div>
+                        <div class="inline-block px-4 py-1.5 rounded-xl bg-emerald-50 text-emerald-600 text-xs font-black mb-3 uppercase tracking-wider border border-emerald-100">
+                            النَّشاط الثّاني
+                        </div>
+                        <h2 class="text-2xl sm:text-3xl font-black text-slate-700 mb-6">شاهِدْ وَاخْتَر الصَّوْت.</h2>
+                        <div class="w-full py-4 sm:py-5 rounded-2xl bg-emerald-50 text-emerald-700 font-black text-2xl sm:text-3xl group-hover:bg-emerald-300 group-hover:text-emerald-900 transition-colors duration-300 flex items-center justify-center gap-3">
+                            <span>اِبْدَأْ</span>
+                            <i class="fa-solid fa-arrow-left text-xl sm:text-2xl transition-transform group-hover:-translate-x-2"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- SCREEN 1: ACTIVITY 1 - GAME SCREEN                                -->
+    <!-- ================================================================= -->
+    <div id="module-activity-1" class="hidden fixed inset-0 flex flex-col bg-slate-50 z-50">
+        <!-- Header (Soft Blue Pastel) -->
+        <header class="h-14 bg-sky-200 text-sky-900 flex items-center justify-between px-4 shrink-0 z-30 border-b border-sky-300 shadow-sm">
+            <div class="flex items-center gap-2">
+                <span class="text-xl">📚</span>
+                <span class="font-bold text-sky-800 text-sm sm:text-base">النَّشاط الأَوَّل</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <button onclick="toggleFullscreen()" title="الشَّاشَةُ الكَامِلَة" class="bg-white/50 hover:bg-white text-sky-800 text-base font-bold px-3 py-1.5 rounded-xl transition-all flex items-center justify-center shadow-sm cursor-pointer border border-sky-300">
+                    <span>⛶</span>
+                </button>
+                <button onclick="goToPortalHome()" title="القَائِمَةُ الرَّئِيسِيَّة" class="bg-sky-400 hover:bg-sky-500 text-white text-base font-bold px-3 py-1.5 rounded-xl transition-all flex items-center justify-center shadow-sm cursor-pointer border border-sky-500">
+                    <span>🏠</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Game Content -->
+        <main class="flex-1 relative overflow-hidden flex flex-col" id="act1-app-e1">
+            <div id="e1-flash-overlay" class="absolute inset-0 pointer-events-none z-40 transition-colors duration-300"></div>
+            
+            <div class="game-container p-2 sm:p-4 md:p-6 flex flex-col justify-between h-full">
+                <!-- Title -->
+                <div class="text-center py-1 flex-none">
+                    <h1 class="text-2xl sm:text-4xl md:text-5xl font-extrabold text-sky-900 drop-shadow-sm">اِسْتَمِعْ وَاخْتَر الصّورَة الصَّحيحَة.</h1>
+                </div>
+
+                <!-- Arena Box -->
+                <div class="flex-none h-[30vh] min-h-[160px] flex items-center justify-between relative px-4 sm:px-10 my-2 bg-white/70 rounded-[2rem] border-4 border-white shadow-xl shadow-sky-100/50 overflow-hidden backdrop-blur-sm">
+                    <div id="e1-messageBox" class="message-popup"></div>
+
+                    <!-- Right side (RTL Start): Question Progress Circles -->
+                    <div class="flex items-center justify-center z-10">
+                        <div id="e1-questionPills" class="flex items-center gap-3 sm:gap-4 flex-wrap"></div>
+                    </div>
+
+                    <!-- Center action area: Retry Button on 1st failure -->
+                    <div id="e1-retryArea" class="hidden absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-30">
+                        <button onclick="e1_retryCurrentQuestion()" class="px-7 sm:px-10 py-3 sm:py-4 rounded-3xl bg-amber-200 hover:bg-amber-300 text-amber-900 font-black text-xl sm:text-3xl shadow-lg flex items-center gap-3 cursor-pointer transition-transform transform hover:scale-105 active:scale-95 border-2 border-amber-300">
+                            <i class="fa-solid fa-rotate-right"></i>
+                            <span>حاوِلْ مَرَّةً أُخْرى</span>
+                        </button>
+                    </div>
+
+                    <!-- Left side (RTL End): Listen Button -->
+                    <div class="flex items-center justify-center z-10">
+                        <button id="e1-listenBtn" class="listen-btn-3d text-yellow-900 px-8 sm:px-12 py-4 sm:py-6 rounded-[2rem] flex items-center gap-4 cursor-pointer" onclick="playCurrentAudioE1()">
+                            <span class="text-4xl sm:text-6xl text-yellow-600">🔊</span>
+                            <span class="text-2xl sm:text-4xl font-black">اِسْتَمِعْ</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Game Over / Victory Overlay -->
+                <div id="e1-menuOverlay" class="absolute inset-0 bg-white/95 z-50 flex flex-col items-center justify-center p-4 backdrop-blur-md hidden">
+                    <h2 id="e1-endGameTitle" class="text-3xl sm:text-5xl font-extrabold mb-8 text-center hidden"></h2>
+                    <div class="flex flex-col sm:flex-row gap-4 items-center justify-center">
+                        <button id="e1-startBtn" class="bg-amber-200 hover:bg-amber-300 text-amber-900 text-2xl sm:text-3xl px-10 sm:px-14 py-5 sm:py-6 rounded-3xl font-extrabold transition-transform transform hover:scale-105 active:scale-95 shadow-xl border border-amber-300 cursor-pointer" onclick="startE1Game()">
+                            حاوِلْ مَرَّةً أُخْرى
+                        </button>
+                        <button id="e1-homeBtn" class="bg-sky-300 hover:bg-sky-400 text-sky-900 text-2xl sm:text-3xl px-10 sm:px-14 py-5 sm:py-6 rounded-3xl font-extrabold transition-transform transform hover:scale-105 active:scale-95 shadow-xl border border-sky-400 cursor-pointer" onclick="goToPortalHome()">
+                            القَائِمَة الرَّئيسِيَّة 🏠
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 3 Choice Buttons Grid -->
+                <div class="flex-1 max-h-[45vh] mt-2">
+                    <div id="e1-skillsGrid" class="grid grid-cols-3 gap-3 sm:gap-6 h-full pointer-events-none opacity-50"></div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- SCREEN 2: ACTIVITY 2 - VIDEO & AUDIO QUIZ                         -->
+    <!-- ================================================================= -->
+    <div id="module-activity-2" class="hidden fixed inset-0 flex flex-col bg-slate-50 z-50">
+        <!-- Header (Soft Pastel Green) -->
+        <header class="h-14 bg-emerald-100 text-emerald-900 flex items-center justify-between px-4 shrink-0 z-30 border-b border-emerald-200 shadow-sm">
+            <div class="flex items-center gap-2">
+                <span class="text-xl">🎬</span>
+                <span class="font-bold text-emerald-800 text-sm sm:text-base">النَّشاط الثّاني</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <button onclick="toggleFullscreen()" title="الشَّاشَةُ الكَامِلَة" class="bg-white/60 hover:bg-white text-emerald-800 text-base font-bold px-3 py-1.5 rounded-xl transition-all flex items-center justify-center shadow-sm border border-emerald-200 cursor-pointer">
+                    <span>⛶</span>
+                </button>
+                <button onclick="goToPortalHome()" title="القَائِمَةُ الرَّئِيسِيَّة" class="bg-emerald-300 hover:bg-emerald-400 text-emerald-900 text-base font-bold px-3 py-1.5 rounded-xl transition-all flex items-center justify-center shadow-sm border border-emerald-400 cursor-pointer">
+                    <span>🏠</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Video Quiz Area -->
+        <main class="flex-1 relative overflow-y-auto flex flex-col" id="act2-app-e1">
+            <!-- Progress Bar Bar -->
+            <div class="w-full bg-white/70 backdrop-blur-md border-b border-emerald-100 px-4 py-3 shadow-sm sticky top-0 z-30">
+                <div class="max-w-6xl mx-auto flex flex-col items-center gap-3">
+                    <h2 class="text-xl sm:text-2xl md:text-3xl font-bold text-emerald-900 text-center">شاهِد الفيدْيو، ثُمَّ اخْتَر الصَّوْت الصَّحيح.</h2>
+                    <div class="w-full flex flex-col sm:flex-row items-center justify-between gap-4 pt-2 border-t border-emerald-50">
+                        <div class="flex items-center gap-3">
+                            <span class="w-9 h-9 rounded-xl bg-teal-100 text-teal-700 font-bold flex items-center justify-center border border-teal-200 text-sm sm:text-base">
+                                <i class="fa-solid fa-list-ol"></i>
+                            </span>
+                            <span id="v1-questionProgressText" class="text-base sm:text-lg font-bold text-teal-900">السُّؤال <span class="digit-font">١</span> مِن <span class="digit-font">٧</span></span>
+                        </div>
+                        <div id="v1-questionPills" class="flex flex-wrap items-center justify-center gap-2"></div>
+                        <div class="text-base sm:text-lg font-black px-4 py-1.5 rounded-2xl bg-white border border-emerald-200 text-emerald-800 flex items-center gap-2 shadow-sm">
+                            <i class="fa-solid fa-trophy text-amber-300"></i>
+                            <span>النَّتيجَة: <strong id="v1-scoreCounter" class="text-emerald-500 digit-font">٠</strong> / <span class="digit-font">٧</span></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quiz Container -->
+            <div class="flex-1 max-w-6xl w-full mx-auto p-4 sm:p-6 flex flex-col justify-center relative">
+                <div id="v1-studentView" class="space-y-6 flex flex-col justify-center my-auto min-h-[400px]">
+                    <div id="v1-questionContent" class="flex flex-col lg:flex-row items-stretch gap-4 lg:gap-6">
+                        <!-- Video Section -->
+                        <div class="w-full lg:w-[68%] flex flex-col justify-between gap-3">
+                            <div id="v1-videoContainer" class="w-full relative rounded-[2rem] overflow-hidden bg-white border-4 border-white shadow-xl shadow-teal-100/50 flex flex-col justify-center flex-1">
+                                <video id="v1-mainVideo" class="w-full aspect-video object-cover rounded-[1.5rem]" controls playsinline>
+                                    <source id="v1-videoSource" src="1.mp4" type="video/mp4">
+                                </video>
+                                <div id="v1-videoCompletionOverlay" class="absolute inset-0 bg-white/40 backdrop-blur-sm flex items-center justify-center opacity-0 pointer-events-none transition-all duration-300 z-10">
+                                    <button onclick="replayAct2Video(1)" class="w-20 h-20 rounded-full bg-white/95 text-teal-600 hover:bg-teal-50 hover:text-teal-700 hover:scale-110 active:scale-95 transition-all shadow-2xl flex items-center justify-center text-3xl cursor-pointer border-4 border-teal-100">
+                                        <i class="fa-solid fa-rotate-right"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div id="v1-videoActionButtons" class="hidden flex items-center gap-3 w-full">
+                                <button id="v1-retryBtn" onclick="resetAct2AnswerState(1)" class="w-1/2 py-4 px-4 bg-white hover:bg-stone-50 text-stone-600 hover:text-teal-700 font-extrabold rounded-2xl text-lg sm:text-xl border-2 border-stone-200 transition-all shadow-sm flex items-center justify-center gap-2 cursor-pointer">
+                                    <i class="fa-solid fa-rotate-right"></i>
+                                    <span>حاوِلْ مَرَّةً أُخْرى</span>
+                                </button>
+                                <button id="v1-nextQuestionBtn" onclick="goToNextAct2Question(1)" class="w-1/2 py-4 px-4 bg-teal-300 hover:bg-teal-400 text-teal-950 font-extrabold rounded-2xl text-lg sm:text-xl transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer border border-teal-400">
+                                    <span>السُّؤال التّالي</span>
+                                    <i class="fa-solid fa-arrow-left"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Audio Options (A, B, C) -->
+                        <div id="v1-questionSection" class="w-full lg:w-[32%] opacity-40 pointer-events-none transition-all duration-500 flex flex-col justify-between self-stretch">
+                            <div class="flex-1 flex flex-col justify-between gap-3 sm:gap-4 min-h-0">
+                                <!-- Option A -->
+                                <div id="v1-card-a" class="glass-panel p-3 sm:p-4 rounded-3xl transition-all duration-300 flex items-center justify-between gap-2 sm:gap-3 flex-1">
+                                    <div class="flex items-center gap-3 shrink-0">
+                                        <button onclick="playAct2OptionAudio(1, 'a')" class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-sky-100 border-2 border-sky-200 text-sky-700 hover:bg-sky-300 hover:text-sky-950 transition-all flex items-center justify-center text-3xl sm:text-5xl cursor-pointer shrink-0">
+                                            <i id="v1-icon-audio-a" class="fa-solid fa-volume-high"></i>
+                                        </button>
+                                        <div id="v1-wave-a" class="flex items-center gap-1 h-8 opacity-0 transition-opacity shrink-0">
+                                            <span class="w-1.5 bg-sky-500 rounded-full audio-wave-bar" style="animation-delay: 0.1s"></span>
+                                            <span class="w-1.5 bg-sky-500 rounded-full audio-wave-bar" style="animation-delay: 0.3s"></span>
+                                            <span class="w-1.5 bg-sky-500 rounded-full audio-wave-bar" style="animation-delay: 0.2s"></span>
+                                        </div>
+                                    </div>
+                                    <button id="v1-btn-select-a" onclick="selectAct2Option(1, 'a')" class="px-5 sm:px-8 py-4 sm:py-5 rounded-2xl bg-stone-50 hover:bg-sky-200 text-stone-600 hover:text-sky-950 font-black text-2xl sm:text-4xl transition-all border-2 border-stone-200 hover:border-sky-300 shrink-0 shadow-sm cursor-pointer">
+                                        اِخْتَرْ
+                                    </button>
+                                </div>
+
+                                <!-- Option B -->
+                                <div id="v1-card-b" class="glass-panel p-3 sm:p-4 rounded-3xl transition-all duration-300 flex items-center justify-between gap-2 sm:gap-3 flex-1">
+                                    <div class="flex items-center gap-3 shrink-0">
+                                        <button onclick="playAct2OptionAudio(1, 'b')" class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-sky-100 border-2 border-sky-200 text-sky-700 hover:bg-sky-300 hover:text-sky-950 transition-all flex items-center justify-center text-3xl sm:text-5xl cursor-pointer shrink-0">
+                                            <i id="v1-icon-audio-b" class="fa-solid fa-volume-high"></i>
+                                        </button>
+                                        <div id="v1-wave-b" class="flex items-center gap-1 h-8 opacity-0 transition-opacity shrink-0">
+                                            <span class="w-1.5 bg-sky-500 rounded-full audio-wave-bar" style="animation-delay: 0.2s"></span>
+                                            <span class="w-1.5 bg-sky-500 rounded-full audio-wave-bar" style="animation-delay: 0.1s"></span>
+                                            <span class="w-1.5 bg-sky-500 rounded-full audio-wave-bar" style="animation-delay: 0.3s"></span>
+                                        </div>
+                                    </div>
+                                    <button id="v1-btn-select-b" onclick="selectAct2Option(1, 'b')" class="px-5 sm:px-8 py-4 sm:py-5 rounded-2xl bg-stone-50 hover:bg-sky-200 text-stone-600 hover:text-sky-950 font-black text-2xl sm:text-4xl transition-all border-2 border-stone-200 hover:border-sky-300 shrink-0 shadow-sm cursor-pointer">
+                                        اِخْتَرْ
+                                    </button>
+                                </div>
+
+                                <!-- Option C -->
+                                <div id="v1-card-c" class="glass-panel p-3 sm:p-4 rounded-3xl transition-all duration-300 flex items-center justify-between gap-2 sm:gap-3 flex-1">
+                                    <div class="flex items-center gap-3 shrink-0">
+                                        <button onclick="playAct2OptionAudio(1, 'c')" class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-sky-100 border-2 border-sky-200 text-sky-700 hover:bg-sky-300 hover:text-sky-950 transition-all flex items-center justify-center text-3xl sm:text-5xl cursor-pointer shrink-0">
+                                            <i id="v1-icon-audio-c" class="fa-solid fa-volume-high"></i>
+                                        </button>
+                                        <div id="v1-wave-c" class="flex items-center gap-1 h-8 opacity-0 transition-opacity shrink-0">
+                                            <span class="w-1.5 bg-sky-500 rounded-full audio-wave-bar" style="animation-delay: 0.3s"></span>
+                                            <span class="w-1.5 bg-sky-500 rounded-full audio-wave-bar" style="animation-delay: 0.2s"></span>
+                                            <span class="w-1.5 bg-sky-500 rounded-full audio-wave-bar" style="animation-delay: 0.1s"></span>
+                                        </div>
+                                    </div>
+                                    <button id="v1-btn-select-c" onclick="selectAct2Option(1, 'c')" class="px-5 sm:px-8 py-4 sm:py-5 rounded-2xl bg-stone-50 hover:bg-sky-200 text-stone-600 hover:text-sky-950 font-black text-2xl sm:text-4xl transition-all border-2 border-stone-200 hover:border-sky-300 shrink-0 shadow-sm cursor-pointer">
+                                        اِخْتَرْ
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Final Score Screen -->
+                    <div id="v1-finalSummaryPanel" class="hidden max-w-2xl w-full mx-auto glass-panel p-8 sm:p-12 rounded-[2rem] text-center space-y-6 border-4 border-emerald-200 bg-emerald-50 shadow-2xl shadow-emerald-100/50">
+                        <div class="w-24 h-24 rounded-full bg-emerald-200 text-emerald-700 mx-auto flex items-center justify-center text-5xl border-4 border-white animate-bounce shadow-md">
+                            <i class="fa-solid fa-trophy"></i>
+                        </div>
+                        <h3 class="text-2xl sm:text-4xl font-extrabold text-emerald-900">مُمْتاز! أَكْمَلْتَ النَّشَاط</h3>
+                        <div class="inline-block px-10 py-6 rounded-3xl bg-white border-2 border-emerald-100 shadow-sm">
+                            <span class="text-emerald-600/70 text-base block mb-2 font-bold uppercase tracking-wide">النَّتيجَة النِّهائِيَّة</span>
+                            <span class="text-4xl sm:text-5xl font-black text-emerald-600 digit-font" id="v1-finalScoreDisplay">٠ / ٧</span>
+                        </div>
+                        <div class="flex flex-col sm:flex-row justify-center gap-4 pt-6">
+                            <button onclick="restartAct2Sub(1)" class="px-8 py-4 bg-amber-200 hover:bg-amber-300 text-amber-900 font-bold rounded-2xl transition-all shadow-sm text-lg sm:text-xl border border-amber-300 cursor-pointer flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-rotate-right"></i>
+                                <span>أَعِدْ</span>
+                            </button>
+                            <button onclick="goToPortalHome()" class="px-8 py-4 bg-teal-300 hover:bg-teal-400 text-teal-900 font-bold rounded-2xl transition-all shadow-md text-lg sm:text-xl border border-teal-400 cursor-pointer flex items-center justify-center gap-2">
+                                <span>القَائِمَةُ الرَّئِيسِيَّة 🏠</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Global Utility Functions
+        function toArabicDigits(num) {
+            return String(num).replace(/[0-9]/g, function(d) {
+                return '٠١٢٣٤٥٦٧٨٩'[d];
+            });
+        }
+
+        // Fisher-Yates Shuffle Algorithm
+        function shuffleArray(arr) {
+            var array = [...arr];
+            for (var i = array.length - 1; i > 0; i--) {
+                var j = Math.floor(Math.random() * (i + 1));
+                var temp = array[i];
+                array[i] = array[j];
+                array[j] = temp;
+            }
+            return array;
+        }
+
+        function enterFullscreen() {
+            try {
+                if (!document.fullscreenElement) {
+                    if (document.documentElement.requestFullscreen) {
+                        document.documentElement.requestFullscreen().catch(function() {});
+                    } else if (document.documentElement.webkitRequestFullscreen) {
+                        document.documentElement.webkitRequestFullscreen();
+                    } else if (document.documentElement.msRequestFullscreen) {
+                        document.documentElement.msRequestFullscreen();
+                    }
+                }
+            } catch(e) {}
+        }
+
+        function exitFullscreenSafe() {
+            try {
+                if (document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement) {
+                    if (document.exitFullscreen) {
+                        document.exitFullscreen().catch(function() {});
+                    } else if (document.webkitExitFullscreen) {
+                        document.webkitExitFullscreen();
+                    } else if (document.msExitFullscreen) {
+                        document.msExitFullscreen();
+                    }
+                }
+            } catch(e) {}
+        }
+
+        function toggleFullscreen() {
+            try {
+                if (!document.fullscreenElement) {
+                    enterFullscreen();
+                } else {
+                    exitFullscreenSafe();
+                }
+            } catch(e) {}
+        }
+
+        function triggerConfetti() {
+            try {
+                if (typeof confetti === 'function') {
+                    confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
+                    setTimeout(function() {
+                        confetti({ particleCount: 50, angle: 60, spread: 55, origin: { x: 0 } });
+                        confetti({ particleCount: 50, angle: 120, spread: 55, origin: { x: 1 } });
+                    }, 250);
+                }
+            } catch(e) {}
+        }
+
+        function playEndGameSound(isWin) {
+            try {
+                var AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                var ctx = new AudioCtx();
+                var now = ctx.currentTime;
+
+                if (isWin) {
+                    var notes = [523.25, 659.25, 783.99, 1046.50];
+                    notes.forEach(function(freq, i) {
+                        var osc = ctx.createOscillator();
+                        var gain = ctx.createGain();
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(freq, now + i * 0.12);
+                        gain.gain.setValueAtTime(0, now + i * 0.12);
+                        gain.gain.linearRampToValueAtTime(0.3, now + i * 0.12 + 0.02);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.12 + 0.5);
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.start(now + i * 0.12);
+                        osc.stop(now + i * 0.12 + 0.5);
+                    });
+                    triggerConfetti();
+                } else {
+                    var notes = [392.00, 369.99, 349.23, 293.66];
+                    notes.forEach(function(freq, i) {
+                        var osc = ctx.createOscillator();
+                        var gain = ctx.createGain();
+                        osc.type = 'sawtooth';
+                        osc.frequency.setValueAtTime(freq, now + i * 0.18);
+                        gain.gain.setValueAtTime(0.25, now + i * 0.18);
+                        gain.gain.exponentialRampToValueAtTime(0.01, now + i * 0.18 + 0.35);
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.start(now + i * 0.18);
+                        osc.stop(now + i * 0.18 + 0.35);
+                    });
+                }
+            } catch(e) {}
+        }
+
+        function stopGlobalAudios() {
+            try {
+                if (window.speechSynthesis) window.speechSynthesis.cancel();
+                if (e1_currentAudio) { e1_currentAudio.pause(); e1_currentAudio = null; }
+                stopAct2Audios();
+            } catch(e) {}
+        }
+
+        function goToPortalHome() {
+            stopGlobalAudios();
+            var vid = document.getElementById('v1-mainVideo');
+            if (vid) {
+                try { vid.pause(); } catch(e) {}
+            }
+
+            document.getElementById('module-activity-1').classList.add('hidden');
+            document.getElementById('module-activity-2').classList.add('hidden');
+            document.getElementById('portal-home').classList.remove('hidden');
+        }
+
+        function openActivityModule(modId) {
+            enterFullscreen();
+            stopGlobalAudios();
+
+            document.getElementById('portal-home').classList.add('hidden');
+
+            if (modId === 1) {
+                document.getElementById('module-activity-2').classList.add('hidden');
+                document.getElementById('module-activity-1').classList.remove('hidden');
+                startE1Game();
+            } else if (modId === 2) {
+                document.getElementById('module-activity-1').classList.add('hidden');
+                document.getElementById('module-activity-2').classList.remove('hidden');
+                initAct2SubView(1);
+            }
+        }
+
+        /* ================================================================= */
+        /* ACTIVITY 1 (AUDIO GAME) ENGINE LOGIC                             */
+        /* ================================================================= */
+        var e1_verbs = [
+            { id: 1, text: 'اِسْتَيْقَظْتُ', fallbackIcon: '🛌', img: '1.jpg', audio: '1.mp3' },
+            { id: 2, text: 'تَوَضَّأْتُ', fallbackIcon: '💧', img: '2.jpg', audio: '2.mp3' },
+            { id: 3, text: 'صَلَّيْتُ', fallbackIcon: '🧎', img: '3.jpg', audio: '3.mp3' },
+            { id: 4, text: 'دَعَوْتُ', fallbackIcon: '🤲', img: '4.jpg', audio: '4.mp3' },
+            { id: 5, text: 'رَتَّبْتُ', fallbackIcon: '🧹', img: '5.jpg', audio: '5.mp3' },
+            { id: 6, text: 'تَناوَلْتُ', fallbackIcon: '🍽️', img: '6.jpg', audio: '6.mp3' },
+            { id: 7, text: 'غَسَلْتُ', fallbackIcon: '🧼', img: '7.jpg', audio: '7.mp3' }
+        ];
+
+        var e1_currentVerb = null, e1_isPlayerTurn = true, e1_isAnimating = false;
+        var e1_currentAudio = null;
+        var e1_questionQueue = [], e1_totalQuestions = 7;
+        var e1_results = [];
+        var e1_currentIndex = 0;
+        var e1_currentAttempts = 0; // 0, 1 or 2
+        var e1_previousOptions = [];
+
+        function setE1ChoicesEnabled(enabled) {
+            var grid = document.getElementById('e1-skillsGrid');
+            if (!grid) return;
+            if (enabled && e1_isPlayerTurn && !e1_isAnimating) {
+                grid.classList.remove('pointer-events-none', 'opacity-60');
+                grid.querySelectorAll('.skill-btn').forEach(function(b) {
+                    b.disabled = false;
+                });
+            } else {
+                grid.classList.add('pointer-events-none', 'opacity-60');
+                grid.querySelectorAll('.skill-btn').forEach(function(b) { b.disabled = true; });
+            }
+        }
+
+        function playIntroAudioThen(callback) {
+            stopGlobalAudios();
+            try {
+                var introAudio = new Audio('e.mp3');
+                var done = false;
+                var finish = function() {
+                    if (!done) {
+                        done = true;
+                        if (typeof callback === 'function') callback();
+                    }
+                };
+                introAudio.onended = finish;
+                introAudio.onerror = finish;
+                e1_currentAudio = introAudio;
+
+                var p = introAudio.play();
+                if (p !== undefined) {
+                    p.catch(function() { finish(); });
+                }
+                return introAudio;
+            } catch(e) {
+                if (typeof callback === 'function') callback();
+            }
+        }
+
+        function playE1FeedbackSound(isCorrect) {
+            try {
+                var AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                var ctx = new AudioCtx();
+                var osc = ctx.createOscillator();
+                var gain = ctx.createGain();
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+
+                if (isCorrect) {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(523.25, ctx.currentTime);
+                    osc.frequency.setValueAtTime(659.25, ctx.currentTime + 0.1);
+                    osc.frequency.setValueAtTime(783.99, ctx.currentTime + 0.2);
+                    gain.gain.setValueAtTime(0.3, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.4);
+                    osc.start();
+                    osc.stop(ctx.currentTime + 0.4);
+                } else {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(180, ctx.currentTime);
+                    osc.frequency.setValueAtTime(130, ctx.currentTime + 0.15);
+                    gain.gain.setValueAtTime(0.3, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.4);
+                    osc.start();
+                    osc.stop(ctx.currentTime + 0.4);
+                }
+            } catch(e) {}
+        }
+
+        function renderE1QuestionPills() {
+            var container = document.getElementById('e1-questionPills');
+            if (!container) return;
+            container.innerHTML = '';
+
+            for (var i = 0; i < e1_totalQuestions; i++) {
+                var pill = document.createElement('div');
+                var status = e1_results[i];
+
+                var bgClass = "bg-white text-stone-400 border-2 border-stone-200 shadow-sm";
+                if (i === e1_currentIndex && status === undefined) {
+                    bgClass = "bg-sky-300 text-sky-900 border-2 border-sky-400 shadow-md ring-4 ring-sky-100 transform scale-110";
+                } else if (status === true) {
+                    bgClass = "bg-emerald-200 text-emerald-900 border-2 border-emerald-300 shadow-sm";
+                } else if (status === false) {
+                    bgClass = "bg-rose-200 text-rose-900 border-2 border-rose-300 shadow-sm";
+                }
+
+                pill.className = 'w-12 h-12 sm:w-16 sm:h-16 md:w-20 md:h-20 rounded-full flex items-center justify-center font-black text-2xl sm:text-3xl md:text-4xl transition-all duration-300 digit-font ' + bgClass;
+                pill.textContent = toArabicDigits(i + 1);
+                container.appendChild(pill);
+            }
+        }
+
+        function startE1Game() {
+            e1_currentIndex = 0;
+            e1_results = [];
+            e1_previousOptions = [];
+            e1_questionQueue = shuffleArray([...e1_verbs]);
+            e1_totalQuestions = e1_questionQueue.length;
+            renderE1QuestionPills();
+            var overlay = document.getElementById('e1-menuOverlay');
+            overlay.classList.add('hidden');
+            document.getElementById('e1-endGameTitle').classList.add('hidden');
+            document.getElementById('e1-skillsGrid').classList.remove('pointer-events-none', 'opacity-50');
+            nextE1Turn(true);
+        }
+
+        function nextE1Turn(isFirstTurn) {
+            if (isFirstTurn === undefined) isFirstTurn = false;
+            document.getElementById('e1-retryArea').classList.add('hidden');
+
+            if (e1_currentIndex >= e1_totalQuestions) {
+                var correctCount = e1_results.filter(function(r) { return r === true; }).length;
+                var wrongCount = e1_results.filter(function(r) { return r === false; }).length;
+                if (correctCount >= wrongCount) {
+                    endE1Game("أَحْسَنْت!", "text-emerald-700", true);
+                } else {
+                    endE1Game("لَمْ تَنْجَحْ!", "text-rose-700", false);
+                }
+                return;
+            }
+
+            e1_currentAttempts = 0;
+            e1_isPlayerTurn = true; 
+            e1_isAnimating = false;
+            document.getElementById('e1-listenBtn').classList.remove('opacity-50', 'pointer-events-none');
+            renderE1QuestionPills();
+
+            e1_currentVerb = e1_questionQueue[e1_currentIndex];
+            var options = [e1_currentVerb];
+
+            var available = e1_verbs.filter(function(v) { return v.id !== e1_currentVerb.id; });
+
+            if (e1_currentVerb.id === 3) available = available.filter(function(v) { return v.id !== 4; });
+            if (e1_currentVerb.id === 4) available = available.filter(function(v) { return v.id !== 3; });
+            if (e1_currentVerb.id === 2) available = available.filter(function(v) { return v.id !== 7; });
+            if (e1_currentVerb.id === 7) available = available.filter(function(v) { return v.id !== 2; });
+
+            available = shuffleArray(available);
+            available.sort(function(a, b) {
+                var aPrev = e1_previousOptions.includes(a.id) ? 1 : 0;
+                var bPrev = e1_previousOptions.includes(b.id) ? 1 : 0;
+                return aPrev - bPrev;
+            });
+
+            for (var i = 0; i < 2; i++) {
+                if (available.length === 0) break;
+                var picked = available.shift();
+                options.push(picked);
+                
+                if (picked.id === 3) available = available.filter(function(v) { return v.id !== 4; });
+                if (picked.id === 4) available = available.filter(function(v) { return v.id !== 3; });
+                if (picked.id === 2) available = available.filter(function(v) { return v.id !== 7; });
+                if (picked.id === 7) available = available.filter(function(v) { return v.id !== 2; });
+            }
+            
+            options = shuffleArray(options);
+            e1_previousOptions = options.map(function(o) { return o.id; });
+            
+            renderE1Grid(options);
+            
+            if (isFirstTurn) {
+                playIntroAudioThen(function() { playCurrentAudioE1(); });
+            } else {
+                setTimeout(function() { playCurrentAudioE1(); }, 500);
+            }
+        }
+
+        function renderE1Grid(options) {
+            var grid = document.getElementById('e1-skillsGrid');
+            grid.innerHTML = '';
+            options.forEach(function(opt) {
+                var btn = document.createElement('button');
+                btn.className = 'skill-btn';
+                btn.disabled = true;
+                btn.dataset.id = opt.id;
+                var img = document.createElement('img');
+                img.src = opt.img;
+                img.alt = opt.text;
+                var fallback = document.createElement('span');
+                fallback.className = 'text-3xl';
+                fallback.innerText = opt.fallbackIcon;
+                fallback.style.display = 'none';
+
+                img.onerror = function() { img.style.display = 'none'; fallback.style.display = 'block'; };
+                btn.appendChild(img);
+                btn.appendChild(fallback);
+                btn.onclick = function() { handleE1Choice(opt, btn); };
+                grid.appendChild(btn);
+            });
+            setE1ChoicesEnabled(false);
+        }
+
+        function playCurrentAudioE1() {
+            if (!e1_currentVerb) return;
+            setE1ChoicesEnabled(false);
+            if (e1_currentAudio) { 
+                try { e1_currentAudio.pause(); e1_currentAudio.currentTime = 0; } catch(e) {}
+            }
+
+            try {
+                e1_currentAudio = new Audio(e1_currentVerb.audio);
+                var unlock = function() { setE1ChoicesEnabled(true); };
+                e1_currentAudio.onended = unlock;
+                e1_currentAudio.onerror = unlock;
+
+                var p = e1_currentAudio.play();
+                if (p !== undefined) {
+                    p.catch(function() { unlock(); });
+                }
+            } catch(e) {
+                setE1ChoicesEnabled(true);
+            }
+        }
+
+        function handleE1Choice(selected, clickedBtn) {
+            if (e1_isAnimating || !e1_isPlayerTurn) return;
+            setE1ChoicesEnabled(false);
+            e1_isAnimating = true;
+            document.getElementById('e1-listenBtn').classList.add('opacity-50', 'pointer-events-none');
+            var allBtns = document.querySelectorAll('#e1-skillsGrid .skill-btn');
+            var flashOverlay = document.getElementById('e1-flash-overlay');
+
+            e1_currentAttempts++;
+            var isCorrect = (selected.id === e1_currentVerb.id);
+
+            if (isCorrect) {
+                // Correct answer!
+                e1_results[e1_currentIndex] = true;
+                renderE1QuestionPills();
+
+                if (clickedBtn) {
+                    clickedBtn.style.borderColor = '#6ee7b7'; // emerald-300
+                    clickedBtn.style.borderWidth = '6px';
+                    clickedBtn.style.backgroundColor = '#ecfdf5'; // emerald-50
+                }
+                playE1FeedbackSound(true);
+                if (flashOverlay) {
+                    flashOverlay.style.backgroundColor = 'rgba(110, 231, 183, 0.2)'; // soft emerald
+                    setTimeout(function() { flashOverlay.style.backgroundColor = 'transparent'; }, 400);
+                }
+                showE1Message("صَحيح", "text-emerald-500");
+
+                e1_currentIndex++;
+                setTimeout(function() {
+                    nextE1Turn();
+                }, 1200);
+            } else {
+                // Wrong answer!
+                if (clickedBtn) {
+                    clickedBtn.style.borderColor = '#fda4af'; // rose-300
+                    clickedBtn.style.borderWidth = '6px';
+                    clickedBtn.style.backgroundColor = '#fff1f2'; // rose-50
+                }
+
+                playE1FeedbackSound(false);
+                if (flashOverlay) {
+                    flashOverlay.style.backgroundColor = 'rgba(253, 164, 175, 0.2)'; // soft rose
+                    setTimeout(function() { flashOverlay.style.backgroundColor = 'transparent'; }, 400);
+                }
+                showE1Message("خَطَأ", "text-rose-400");
+
+                if (e1_currentAttempts === 1) {
+                    // First failure: show retry button
+                    setTimeout(function() {
+                        document.getElementById('e1-retryArea').classList.remove('hidden');
+                    }, 500);
+                } else {
+                    // Second failure: highlight correct answer and move on
+                    e1_results[e1_currentIndex] = false;
+                    renderE1QuestionPills();
+
+                    allBtns.forEach(function(b) {
+                        if (parseInt(b.dataset.id) === e1_currentVerb.id) {
+                            b.style.borderColor = '#6ee7b7';
+                            b.style.borderWidth = '6px';
+                            b.style.backgroundColor = '#ecfdf5';
+                        }
+                    });
+
+                    e1_currentIndex++;
+                    setTimeout(function() {
+                        nextE1Turn();
+                    }, 1800);
+                }
+            }
+        }
+
+        function e1_retryCurrentQuestion() {
+            document.getElementById('e1-retryArea').classList.add('hidden');
+            e1_isAnimating = false;
+            e1_isPlayerTurn = true;
+            document.getElementById('e1-listenBtn').classList.remove('opacity-50', 'pointer-events-none');
+
+            // Reset all choice button styles back to default so the wrong choice is no longer red
+            var allBtns = document.querySelectorAll('#e1-skillsGrid .skill-btn');
+            allBtns.forEach(function(btn) {
+                btn.style.borderColor = '';
+                btn.style.borderWidth = '';
+                btn.style.backgroundColor = '';
+                btn.removeAttribute('data-disabled-permanently');
+                btn.disabled = false;
+            });
+
+            setE1ChoicesEnabled(true);
+            playCurrentAudioE1();
+        }
+
+        function showE1Message(txt, colorClass) {
+            var msg = document.getElementById('e1-messageBox');
+            msg.innerText = txt;
+            msg.className = 'message-popup show ' + colorClass;
+            setTimeout(function() { msg.classList.remove('show'); }, 1000);
+        }
+
+        function endE1Game(msg, colorClass, isWin) {
+            exitFullscreenSafe(); // Exit fullscreen on result page
+            document.getElementById('e1-skillsGrid').classList.add('pointer-events-none', 'opacity-50');
+            var overlay = document.getElementById('e1-menuOverlay');
+            overlay.classList.remove('hidden');
+
+            if (isWin) {
+                overlay.className = "absolute inset-0 bg-emerald-50/95 z-50 flex flex-col items-center justify-center p-4 backdrop-blur-md transition-colors duration-300";
+            } else {
+                overlay.className = "absolute inset-0 bg-rose-50/95 z-50 flex flex-col items-center justify-center p-4 backdrop-blur-md transition-colors duration-300";
+            }
+
+            var title = document.getElementById('e1-endGameTitle');
+            title.innerText = msg;
+            title.className = 'text-3xl sm:text-5xl font-extrabold mb-8 ' + colorClass;
+            title.classList.remove('hidden');
+
+            document.getElementById('e1-startBtn').innerText = "حاوِلْ مَرَّةً أُخْرى";
+            var homeBtn = document.getElementById('e1-homeBtn');
+            if (homeBtn) homeBtn.classList.remove('hidden');
+
+            playEndGameSound(isWin);
+        }
+
+        /* ================================================================= */
+        /* ACTIVITY 2 (VIDEO GAME) ENGINE LOGIC                             */
+        /* ================================================================= */
+        var act2AudioContext = null;
+        var act2ActiveAudioElements = [];
+        var act2AutoNextTimeout = null;
+
+        function clearAct2AutoNextTimeout() {
+            if (act2AutoNextTimeout) {
+                clearTimeout(act2AutoNextTimeout);
+                act2AutoNextTimeout = null;
+            }
+        }
+
+        var act2Configs = {
+            1: { total: 7, baseIds: [1, 2, 3, 4, 5, 6, 7] }
+        };
+
+        var act2States = {
+            1: { questions: [], currentIndex: 0, maxUnlocked: 0 }
+        };
+
+        function stopAct2Audios() {
+            act2ActiveAudioElements.forEach(function(a) {
+                if (a) {
+                    try { a.pause(); a.currentTime = 0; } catch(e) {}
+                }
+            });
+            act2ActiveAudioElements = [];
+
+            ['a', 'b', 'c'].forEach(function(k) {
+                var wave = document.getElementById('v1-wave-' + k);
+                var icon = document.getElementById('v1-icon-audio-' + k);
+                if (wave) wave.classList.add('opacity-0');
+                if (icon) icon.className = "fa-solid fa-volume-high";
+            });
+        }
+
+        function playSynthSound(type, onEndCallback) {
+            try {
+                if (!act2AudioContext) {
+                    act2AudioContext = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (act2AudioContext.state === 'suspended') {
+                    act2AudioContext.resume();
+                }
+
+                var now = act2AudioContext.currentTime;
+
+                if (type === 'bird') {
+                    var osc = act2AudioContext.createOscillator();
+                    var gain = act2AudioContext.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(1200, now);
+                    osc.frequency.exponentialRampToValueAtTime(2400, now + 0.15);
+                    osc.frequency.exponentialRampToValueAtTime(1600, now + 0.3);
+                    gain.gain.setValueAtTime(0.3, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
+                    osc.connect(gain);
+                    gain.connect(act2AudioContext.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.4);
+                    setTimeout(onEndCallback, 500);
+                } else if (type === 'chime') {
+                    var freqs = [523.25, 659.25, 783.99, 1046.50];
+                    freqs.forEach(function(f, idx) {
+                        var osc = act2AudioContext.createOscillator();
+                        var gain = act2AudioContext.createGain();
+                        osc.type = 'triangle';
+                        osc.frequency.value = f;
+                        var startTime = now + idx * 0.12;
+                        gain.gain.setValueAtTime(0.2, startTime);
+                        gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.6);
+                        osc.connect(gain);
+                        gain.connect(act2AudioContext.destination);
+                        osc.start(startTime);
+                        osc.stop(startTime + 0.6);
+                    });
+                    setTimeout(onEndCallback, 1100);
+                } else {
+                    var freqs = [220, 293.66, 349.23];
+                    freqs.forEach(function(f, idx) {
+                        var osc = act2AudioContext.createOscillator();
+                        var gain = act2AudioContext.createGain();
+                        osc.type = 'sawtooth';
+                        osc.frequency.value = f;
+                        var startTime = now + idx * 0.15;
+                        gain.gain.setValueAtTime(0.2, startTime);
+                        gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.3);
+                        osc.connect(gain);
+                        gain.connect(act2AudioContext.destination);
+                        osc.start(startTime);
+                        osc.stop(startTime + 0.3);
+                    });
+                    setTimeout(onEndCallback, 800);
+                }
+            } catch (e) {
+                if (onEndCallback) setTimeout(onEndCallback, 300);
+            }
+        }
+
+        function playFeedbackAudio(isCorrect) {
+            try {
+                if (!act2AudioContext) {
+                    act2AudioContext = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (act2AudioContext.state === 'suspended') {
+                    act2AudioContext.resume();
+                }
+
+                var now = act2AudioContext.currentTime;
+
+                if (isCorrect) {
+                    var notes = [523.25, 659.25, 783.99, 1046.50];
+                    notes.forEach(function(freq, i) {
+                        var osc = act2AudioContext.createOscillator();
+                        var gain = act2AudioContext.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(freq, now + i * 0.08);
+                        gain.gain.setValueAtTime(0, now + i * 0.08);
+                        gain.gain.linearRampToValueAtTime(0.25, now + i * 0.08 + 0.02);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.3);
+                        osc.connect(gain);
+                        gain.connect(act2AudioContext.destination);
+                        osc.start(now + i * 0.08);
+                        osc.stop(now + i * 0.08 + 0.35);
+                    });
+                    if (typeof confetti === 'function') {
+                        confetti({ particleCount: 80, spread: 60, origin: { y: 0.6 } });
+                    }
+                } else {
+                    var notes = [220, 174.61];
+                    notes.forEach(function(freq, i) {
+                        var osc = act2AudioContext.createOscillator();
+                        var gain = act2AudioContext.createGain();
+                        osc.type = 'sawtooth';
+                        osc.frequency.setValueAtTime(freq, now + i * 0.15);
+                        gain.gain.setValueAtTime(0.2, now + i * 0.15);
+                        gain.gain.exponentialRampToValueAtTime(0.01, now + i * 0.15 + 0.25);
+                        osc.connect(gain);
+                        gain.connect(act2AudioContext.destination);
+                        osc.start(now + i * 0.15);
+                        osc.stop(now + i * 0.15 + 0.28);
+                    });
+                }
+            } catch(e) {}
+        }
+
+        function generateAct2Questions(actId) {
+            var config = act2Configs[actId];
+            var videoOrder = shuffleArray(config.baseIds);
+
+            return videoOrder.map(function(itemId, qIndex) {
+                var qNum = qIndex + 1;
+                var otherIds = config.baseIds.filter(function(id) { return id !== itemId; });
+                var shuffledOthers = shuffleArray(otherIds);
+
+                while (
+                    ([itemId, shuffledOthers[0], shuffledOthers[1]].includes(3) && 
+                     [itemId, shuffledOthers[0], shuffledOthers[1]].includes(4)) ||
+                    ([itemId, shuffledOthers[0], shuffledOthers[1]].includes(2) && 
+                     [itemId, shuffledOthers[0], shuffledOthers[1]].includes(7))
+                ) {
+                    shuffledOthers = shuffleArray(otherIds);
+                }
+
+                var rawOptions = [
+                    { isCorrect: true, audioId: itemId, synthType: "bird" },
+                    { isCorrect: false, audioId: shuffledOthers[0], synthType: "chime" },
+                    { isCorrect: false, audioId: shuffledOthers[1], synthType: "drum" }
+                ];
+
+                var shuffledOptions = shuffleArray(rawOptions);
+                var correctOptionKey = 'a';
+                var optionsMap = {};
+
+                ['a', 'b', 'c'].forEach(function(key, idx) {
+                    var opt = shuffledOptions[idx];
+                    if (opt.isCorrect) correctOptionKey = key;
+                    optionsMap[key] = {
+                        audioUrl: opt.audioId + '.mp3',
+                        synthType: opt.synthType
+                    };
+                });
+
+                return {
+                    id: qNum,
+                    itemId: itemId,
+                    videoUrl: itemId + '.mp4',
+                    correctOption: correctOptionKey,
+                    options: optionsMap,
+                    userAnswer: null,
+                    isAnswered: false,
+                    isCorrect: false,
+                    attempts: 0
+                };
+            });
+        }
+
+        function playAct2InstructionAndStart(actId) {
+            stopAct2Audios();
+
+            try {
+                if (!act2AudioContext) {
+                    act2AudioContext = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (act2AudioContext.state === 'suspended') {
+                    act2AudioContext.resume();
+                }
+            } catch (e) {}
+
+            var instructionAudio = new Audio('v.mp3');
+            act2ActiveAudioElements.push(instructionAudio);
+
+            var video = document.getElementById('v' + actId + '-mainVideo');
+
+            var videoStarted = false;
+            var startVideo = function() {
+                if (videoStarted) return;
+                videoStarted = true;
+                if (video) {
+                    video.currentTime = 0;
+                    var playPromise = video.play();
+                    if (playPromise !== undefined) {
+                        playPromise.catch(function() { triggerAct2QuestionPhase(actId); });
+                    }
+                } else {
+                    triggerAct2QuestionPhase(actId);
+                }
+            };
+
+            instructionAudio.onended = startVideo;
+            instructionAudio.onerror = startVideo;
+
+            var p = instructionAudio.play();
+            if (p !== undefined) {
+                p.catch(function() { startVideo(); });
+            }
+        }
+
+        function initAct2SubView(actId) {
+            clearAct2AutoNextTimeout();
+            var state = act2States[actId];
+            state.currentIndex = 0;
+            state.maxUnlocked = 0;
+            state.questions = generateAct2Questions(actId);
+
+            document.getElementById('v' + actId + '-finalSummaryPanel').classList.add('hidden');
+
+            var questionContent = document.getElementById('v' + actId + '-questionContent');
+            if (questionContent) questionContent.classList.remove('hidden');
+
+            document.getElementById('v' + actId + '-studentView').classList.remove('hidden');
+
+            var video = document.getElementById('v' + actId + '-mainVideo');
+            if (video) {
+                video.onended = function() { triggerAct2QuestionPhase(actId); };
+                video.onerror = function() { triggerAct2QuestionPhase(actId); };
+            }
+
+            renderAct2QuestionPills(actId);
+            loadAct2Question(actId, 0, false);
+
+            playAct2InstructionAndStart(actId);
+        }
+
+        function renderAct2QuestionPills(actId) {
+            var container = document.getElementById('v' + actId + '-questionPills');
+            if (!container) return;
+            container.innerHTML = '';
+
+            var state = act2States[actId];
+
+            state.questions.forEach(function(q, idx) {
+                var btn = document.createElement('button');
+                var isUnlocked = idx <= state.maxUnlocked;
+
+                if (isUnlocked) {
+                    btn.onclick = function() { switchAct2Question(actId, idx); };
+                }
+
+                var bgClass = "bg-stone-50 text-stone-400 border-stone-200 hover:bg-stone-100 cursor-pointer";
+                if (idx === state.currentIndex) {
+                    bgClass = "bg-teal-300 text-teal-950 border-teal-400 ring-2 ring-teal-200 font-bold cursor-pointer";
+                } else if (q.isAnswered) {
+                    bgClass = q.isCorrect ? "bg-emerald-200 text-emerald-800 border-emerald-300 cursor-pointer" : "bg-rose-200 text-rose-800 border-rose-300 cursor-pointer";
+                } else if (!isUnlocked) {
+                    bgClass = "bg-stone-50 text-stone-300 border-stone-100 cursor-not-allowed opacity-50";
+                }
+
+                btn.className = 'w-9 h-9 sm:w-10 sm:h-10 rounded-xl font-black text-sm sm:text-base flex items-center justify-center border transition-all digit-font ' + bgClass;
+                btn.textContent = toArabicDigits(idx + 1);
+                container.appendChild(btn);
+            });
+
+            var score = state.questions.filter(function(q) { return q.isCorrect; }).length;
+            document.getElementById('v' + actId + '-scoreCounter').textContent = toArabicDigits(score);
+        }
+
+        function switchAct2Question(actId, index) {
+            clearAct2AutoNextTimeout();
+            stopAct2Audios();
+
+            var questionContent = document.getElementById('v' + actId + '-questionContent');
+            if (questionContent) questionContent.classList.remove('hidden');
+            var finalSummary = document.getElementById('v' + actId + '-finalSummaryPanel');
+            if (finalSummary) finalSummary.classList.add('hidden');
+
+            var state = act2States[actId];
+            state.currentIndex = index;
+            renderAct2QuestionPills(actId);
+            loadAct2Question(actId, index, true);
+        }
+
+        function loadAct2Question(actId, index, autoPlayVideo) {
+            if (autoPlayVideo === undefined) autoPlayVideo = true;
+            var state = act2States[actId];
+            var config = act2Configs[actId];
+            var q = state.questions[index];
+            if (!q) return;
+
+            var progressEl = document.getElementById('v' + actId + '-questionProgressText');
+            if (progressEl) {
+                progressEl.innerHTML = 'السُّؤال <span class="digit-font">' + toArabicDigits(index + 1) + '</span> مِن <span class="digit-font">' + toArabicDigits(config.total) + '</span>';
+            }
+
+            var videoSource = document.getElementById('v' + actId + '-videoSource');
+            var video = document.getElementById('v' + actId + '-mainVideo');
+            if (videoSource && video) {
+                videoSource.src = q.videoUrl;
+                video.load();
+
+                if (autoPlayVideo && !q.isAnswered) {
+                    var playPromise = video.play();
+                    if (playPromise !== undefined) {
+                        playPromise.catch(function() { triggerAct2QuestionPhase(actId); });
+                    }
+                }
+            }
+
+            resetAct2QuestionUI(actId);
+
+            if (q.isAnswered) {
+                triggerAct2QuestionPhase(actId);
+                showAct2FeedbackUI(actId, q.userAnswer, q.isCorrect, q.attempts, false);
+            }
+        }
+
+        function resetAct2QuestionUI(actId) {
+            var overlay = document.getElementById('v' + actId + '-videoCompletionOverlay');
+            var questionSection = document.getElementById('v' + actId + '-questionSection');
+            var actionBtns = document.getElementById('v' + actId + '-videoActionButtons');
+
+            if (overlay) overlay.classList.add('opacity-0', 'pointer-events-none');
+            if (questionSection) questionSection.classList.add('opacity-40', 'pointer-events-none');
+            if (actionBtns) actionBtns.classList.add('hidden');
+
+            ['a', 'b', 'c'].forEach(function(k) {
+                var card = document.getElementById('v' + actId + '-card-' + k);
+                if (card) {
+                    card.className = "glass-panel p-3 sm:p-4 rounded-3xl transition-all duration-300 flex items-center justify-between gap-2 sm:gap-3 flex-1";
+                }
+                var btn = document.getElementById('v' + actId + '-btn-select-' + k);
+                if (btn) {
+                    btn.disabled = false;
+                    btn.classList.remove('opacity-50', 'cursor-not-allowed', 'pointer-events-none');
+                }
+            });
+        }
+
+        function triggerAct2QuestionPhase(actId) {
+            var overlay = document.getElementById('v' + actId + '-videoCompletionOverlay');
+            var questionSection = document.getElementById('v' + actId + '-questionSection');
+
+            if (overlay) overlay.classList.remove('opacity-0', 'pointer-events-none');
+            if (questionSection) questionSection.classList.remove('opacity-40', 'pointer-events-none');
+
+            var state = act2States[actId];
+            var q = state.questions[state.currentIndex];
+            if (q && q.isAnswered) {
+                setAct2SelectButtonsDisabled(actId, true);
+            }
+        }
+
+        function replayAct2Video(actId) {
+            var video = document.getElementById('v' + actId + '-mainVideo');
+            var overlay = document.getElementById('v' + actId + '-videoCompletionOverlay');
+            if (overlay) overlay.classList.add('opacity-0', 'pointer-events-none');
+            if (video) {
+                video.currentTime = 0;
+                video.play().catch(function() {});
+            }
+        }
+
+        function setAct2SelectButtonsDisabled(actId, disabled) {
+            ['a', 'b', 'c'].forEach(function(k) {
+                var btn = document.getElementById('v' + actId + '-btn-select-' + k);
+                if (btn) {
+                    btn.disabled = disabled;
+                    if (disabled) btn.classList.add('opacity-50', 'cursor-not-allowed', 'pointer-events-none');
+                    else btn.classList.remove('opacity-50', 'cursor-not-allowed', 'pointer-events-none');
+                }
+            });
+        }
+
+        function playAct2OptionAudio(actId, key) {
+            stopAct2Audios();
+
+            var wave = document.getElementById('v' + actId + '-wave-' + key);
+            var icon = document.getElementById('v' + actId + '-icon-audio-' + key);
+
+            if (wave) wave.classList.remove('opacity-0');
+            if (icon) icon.className = "fa-solid fa-spinner fa-spin";
+
+            var state = act2States[actId];
+            var q = state.questions[state.currentIndex];
+            var opt = q.options[key];
+
+            if (opt && opt.audioUrl) {
+                var audio = new Audio(opt.audioUrl);
+                act2ActiveAudioElements.push(audio);
+
+                var p = audio.play();
+                if (p !== undefined) {
+                    p.then(function() {
+                        if (icon) icon.className = "fa-solid fa-pause";
+                    }).catch(function() {
+                        playSynthSound(opt.synthType, function() { resetAct2AudioUI(actId, key); });
+                    });
+                } else {
+                    if (icon) icon.className = "fa-solid fa-pause";
+                }
+
+                audio.onended = function() { resetAct2AudioUI(actId, key); };
+                audio.onerror = function() { resetAct2AudioUI(actId, key); };
+            } else if (opt) {
+                playSynthSound(opt.synthType, function() { resetAct2AudioUI(actId, key); });
+            }
+        }
+
+        function resetAct2AudioUI(actId, key) {
+            var wave = document.getElementById('v' + actId + '-wave-' + key);
+            var icon = document.getElementById('v' + actId + '-icon-audio-' + key);
+            if (wave) wave.classList.add('opacity-0');
+            if (icon) icon.className = "fa-solid fa-volume-high";
+        }
+
+        function selectAct2Option(actId, key) {
+            var state = act2States[actId];
+            var config = act2Configs[actId];
+            var q = state.questions[state.currentIndex];
+            if (!q || q.isAnswered) return;
+
+            stopAct2Audios();
+
+            q.attempts = (q.attempts || 0) + 1;
+            var isCorrect = (key === q.correctOption);
+            q.userAnswer = key;
+
+            if (isCorrect) {
+                q.isAnswered = true;
+                q.isCorrect = true;
+
+                if (state.currentIndex + 1 > state.maxUnlocked && state.currentIndex < config.total - 1) {
+                    state.maxUnlocked = state.currentIndex + 1;
+                }
+
+                setAct2SelectButtonsDisabled(actId, true);
+                renderAct2QuestionPills(actId);
+                showAct2FeedbackUI(actId, key, true, q.attempts, true);
+            } else {
+                if (q.attempts === 1) {
+                    setAct2SelectButtonsDisabled(actId, true);
+                    showAct2FeedbackUI(actId, key, false, 1, true);
+                } else {
+                    q.isAnswered = true;
+                    q.isCorrect = false;
+
+                    if (state.currentIndex + 1 > state.maxUnlocked && state.currentIndex < config.total - 1) {
+                        state.maxUnlocked = state.currentIndex + 1;
+                    }
+
+                    setAct2SelectButtonsDisabled(actId, true);
+                    renderAct2QuestionPills(actId);
+                    showAct2FeedbackUI(actId, key, false, 2, true);
+                }
+            }
+        }
+
+        function showAct2FeedbackUI(actId, key, isCorrect, attempts, autoAdvance) {
+            if (autoAdvance === undefined) autoAdvance = true;
+            clearAct2AutoNextTimeout();
+            var actionBtns = document.getElementById('v' + actId + '-videoActionButtons');
+            var retryBtn = document.getElementById('v' + actId + '-retryBtn');
+            var nextQuestionBtn = document.getElementById('v' + actId + '-nextQuestionBtn');
+
+            if (actionBtns) actionBtns.classList.remove('hidden');
+
+            ['a', 'b', 'c'].forEach(function(k) {
+                var card = document.getElementById('v' + actId + '-card-' + k);
+                if (card) {
+                    card.className = "glass-panel p-3 sm:p-4 rounded-3xl transition-all duration-300 flex items-center justify-between gap-2 sm:gap-3 flex-1 opacity-50";
+                }
+            });
+
+            var state = act2States[actId];
+            var q = state.questions[state.currentIndex];
+
+            if (isCorrect) {
+                var selectedCard = document.getElementById('v' + actId + '-card-' + key);
+                if (selectedCard) {
+                    selectedCard.className = "glass-panel p-3 sm:p-4 rounded-3xl border-4 border-emerald-300 bg-emerald-50 transition-all duration-300 flex items-center justify-between gap-2 sm:gap-3 flex-1 shadow-md scale-[1.02] z-10 opacity-100";
+                }
+                playFeedbackAudio(true);
+
+                if (retryBtn) retryBtn.classList.add('hidden');
+                if (nextQuestionBtn) {
+                    nextQuestionBtn.classList.remove('hidden');
+                    nextQuestionBtn.className = "w-full py-4 px-4 bg-teal-300 hover:bg-teal-400 text-teal-950 font-extrabold rounded-2xl text-lg sm:text-xl transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer border border-teal-400";
+                }
+
+                if (autoAdvance) {
+                    act2AutoNextTimeout = setTimeout(function() {
+                        goToNextAct2Question(actId);
+                    }, 2000);
+                }
+            } else {
+                var selectedCard = document.getElementById('v' + actId + '-card-' + key);
+                if (selectedCard) {
+                    selectedCard.className = "glass-panel p-3 sm:p-4 rounded-3xl border-4 border-rose-300 bg-rose-50 transition-all duration-300 flex items-center justify-between gap-2 sm:gap-3 flex-1 shadow-md opacity-100";
+                }
+
+                if (attempts === 1) {
+                    playFeedbackAudio(false);
+                    if (nextQuestionBtn) nextQuestionBtn.classList.add('hidden');
+                    if (retryBtn) {
+                        retryBtn.classList.remove('hidden');
+                        retryBtn.className = "w-full py-4 px-4 bg-white hover:bg-stone-50 text-stone-600 hover:text-teal-700 font-extrabold rounded-2xl text-lg sm:text-xl border-2 border-stone-200 transition-all shadow-sm flex items-center justify-center gap-2 cursor-pointer";
+                    }
+                } else {
+                    var correctCard = document.getElementById('v' + actId + '-card-' + q.correctOption);
+                    if (correctCard) {
+                        correctCard.className = "glass-panel p-3 sm:p-4 rounded-3xl border-4 border-emerald-300 bg-emerald-50 transition-all duration-300 flex items-center justify-between gap-2 sm:gap-3 flex-1 shadow-md scale-[1.02] z-10 opacity-100";
+                    }
+
+                    playFeedbackAudio(false);
+                    setTimeout(function() { playAct2OptionAudio(actId, q.correctOption); }, 500);
+
+                    if (retryBtn) retryBtn.classList.add('hidden');
+                    if (nextQuestionBtn) {
+                        nextQuestionBtn.classList.remove('hidden');
+                        nextQuestionBtn.className = "w-full py-4 px-4 bg-teal-300 hover:bg-teal-400 text-teal-950 font-extrabold rounded-2xl text-lg sm:text-xl transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer border border-teal-400";
+                    }
+
+                    if (autoAdvance) {
+                        act2AutoNextTimeout = setTimeout(function() {
+                            goToNextAct2Question(actId);
+                        }, 2800);
+                    }
+                }
+            }
+        }
+
+        function resetAct2AnswerState(actId) {
+            clearAct2AutoNextTimeout();
+            var state = act2States[actId];
+            var q = state.questions[state.currentIndex];
+            if (!q) return;
+
+            q.isAnswered = false;
+            q.isCorrect = false;
+            q.userAnswer = null;
+
+            renderAct2QuestionPills(actId);
+            resetAct2QuestionUI(actId);
+            triggerAct2QuestionPhase(actId);
+        }
+
+        function goToNextAct2Question(actId) {
+            clearAct2AutoNextTimeout();
+            var state = act2States[actId];
+            var config = act2Configs[actId];
+
+            if (state.currentIndex < config.total - 1) {
+                switchAct2Question(actId, state.currentIndex + 1);
+            } else {
+                showAct2FinalSummary(actId);
+            }
+        }
+
+        function showAct2FinalSummary(actId) {
+            exitFullscreenSafe(); // Exit fullscreen on video activity results
+            var state = act2States[actId];
+            var config = act2Configs[actId];
+            var score = state.questions.filter(function(q) { return q.isCorrect; }).length;
+
+            var questionContent = document.getElementById('v' + actId + '-questionContent');
+            if (questionContent) questionContent.classList.add('hidden');
+
+            var video = document.getElementById('v' + actId + '-mainVideo');
+            if (video) {
+                try { video.pause(); } catch(e) {}
+            }
+
+            document.getElementById('v' + actId + '-finalScoreDisplay').textContent = toArabicDigits(score) + ' / ' + toArabicDigits(config.total);
+            document.getElementById('v' + actId + '-finalSummaryPanel').classList.remove('hidden');
+
+            if (typeof confetti === 'function') {
+                confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 } });
+            }
+        }
+
+        function restartAct2Sub(actId) {
+            initAct2SubView(actId);
+        }
+    </script>
+</body>
+</html>

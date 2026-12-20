@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>8. Sınıf Arapça — Etkileşimli Flipbook</title>
+  <link rel="stylesheet" href="fonts/fonts.css?v=hd4" />
+  <link rel="stylesheet" href="styles.css?v=hd6" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Üst Araç Çubuğu -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button id="btnDrawer" class="icon-btn" title="İçindekiler ve Medya Dizini" aria-label="İçindekiler">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="15" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div class="brand">
+          <span class="brand-badge">1. Ünite</span>
+          <div class="brand-text">
+            <h1 id="bookTitle">8. Sınıf Arapça</h1>
+            <p id="currentSectionLabel" class="section-pill-text">Ünite Girişi · ماذا فَعَلْتُ أَمْس؟</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="topbar-center">
+        <div class="zoom-group" role="group" aria-label="Yakınlaştırma">
+          <button id="btnZoomOut" class="icon-btn sm" title="Uzaklaştır (-)" aria-label="Uzaklaştır">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+          </button>
+          <button id="btnZoomReset" class="zoom-readout" title="Sığdır (0)">100%</button>
+          <button id="btnZoomIn" class="icon-btn sm" title="Yakınlaştır (+)" aria-label="Yakınlaştır">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <button id="btnHotspots" class="pill-btn active" title="Karekod vurgularını göster / gizle">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v3h-1M14 20h6"/></svg>
+          <span>Karekodlar</span>
+        </button>
+
+        <button id="btnViewMode" class="icon-btn" title="Tek / Çift Sayfa Görünümü" aria-label="Görünüm Modu">
+          <svg id="iconViewMode" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5a2 2 0 0 1 2-2h7v18H4a2 2 0 0 1-2-2V5z"/><path d="M22 5a2 2 0 0 0-2-2h-7v18h7a2 2 0 0 0 2-2V5z"/></svg>
+        </button>
+
+        <button id="btnSound" class="icon-btn active" title="Sayfa çevirme sesi" aria-label="Sayfa Çevirme Sesi">
+          <svg id="iconSound" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+        </button>
+
+        <button id="btnFullscreen" class="icon-btn" title="Tam Ekran" aria-label="Tam Ekran">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Ana Kitap Sahnesi -->
+    <main id="stage" class="stage">
+      <!-- Sol Gezinme Oku (RTL kitapta SONRAKİ sayfa) -->
+      <button id="navNext" class="side-nav side-nav-left" title="Sonraki Sayfa (←)" aria-label="Sonraki Sayfa">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        <span class="side-nav-label">Sonraki</span>
+      </button>
+
+      <!-- Sağ Gezinme Oku (RTL kitapta ÖNCEKİ sayfa) -->
+      <button id="navPrev" class="side-nav side-nav-right" title="Önceki Sayfa (→)" aria-label="Önceki Sayfa">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        <span class="side-nav-label">Önceki</span>
+      </button>
+
+      <!-- Yakınlaştırma & Kaydırma Alanı -->
+      <div id="viewport" class="viewport">
+        <div id="bookWrapper" class="book-wrapper">
+          <div id="book" class="book">
+            <!-- Sol Yaprak (Tek sayfa no: 11, 13, 15... - RTL'de 2. okunan sayfa) -->
+            <div id="leftPageSlot" class="page-slot page-slot-left">
+              <div class="page-inner">
+                <img id="leftImg" class="page-img" alt="" draggable="false" />
+                <div id="leftInteractive" class="interactive-layer"></div>
+                <div id="leftHotspots" class="hotspots-layer"></div>
+                <div class="page-spine-shadow spine-left"></div>
+              </div>
+              <div class="paper-edge edge-left"></div>
+            </div>
+
+            <!-- Sağ Yaprak (Çift sayfa no: 10, 12, 14... - RTL'de 1. okunan sayfa) -->
+            <div id="rightPageSlot" class="page-slot page-slot-right">
+              <div class="page-inner">
+                <img id="rightImg" class="page-img" alt="" draggable="false" />
+                <div id="rightInteractive" class="interactive-layer"></div>
+                <div id="rightHotspots" class="hotspots-layer"></div>
+                <div class="page-spine-shadow spine-right"></div>
+              </div>
+              <div class="paper-edge edge-right"></div>
+            </div>
+
+            <!-- 3D Sayfa Çevirme Katmanı -->
+            <div id="flipOverlay" class="flip-overlay" aria-hidden="true">
+              <div id="flipSheet" class="flip-sheet">
+                <div class="flip-face flip-front">
+                  <img id="flipFrontImg" alt="" />
+                  <div class="flip-shade"></div>
+                </div>
+                <div class="flip-face flip-back">
+                  <img id="flipBackImg" alt="" />
+                  <div class="flip-shade"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Yüzen Çevrimdışı HTML5 Ses Oynatıcı (Sayfayı kapatmadan dinleme yapabilmek için) -->
+      <aside id="audioDock" class="audio-dock hidden" role="dialog" aria-label="Ses Oynatıcı">
+        <div class="audio-dock-header">
+          <div class="audio-dock-title-wrap">
+            <span class="media-badge audio">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+              Ses
+            </span>
+            <div class="audio-dock-titles">
+              <strong id="audioTitleTr">Ses 1</strong>
+              <span id="audioTitleAr" class="ar-text">صَوْت ١</span>
+            </div>
+            <span id="audioPageTag" class="page-chip">Sayfa 14</span>
+          </div>
+          <div class="audio-dock-actions">
+            <button id="btnAudioFit" class="mini-action-btn hidden" type="button" title="Sayfayı tam görünüme döndür (100%)">100%</button>
+            <button id="btnAudioSpeed" class="mini-action-btn" type="button" title="Oynatma hızı">1x</button>
+            <button id="btnAudioClose" class="icon-btn xs" title="Kapat" aria-label="Kapat">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="audio-dock-player">
+          <button id="btnAudioPlay" class="audio-play-btn" type="button" aria-label="Oynat / Duraklat">
+            <svg id="iconAudioPlay" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v14l11-7-11-7z"/></svg>
+          </button>
+          <button id="btnAudioBack" class="icon-btn xs" type="button" title="5 saniye geri al" aria-label="5 saniye geri">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+          </button>
+          <span id="audioCurrentTime" class="audio-time">0:00</span>
+          <input id="audioSeek" type="range" min="0" max="100" value="0" step="0.1" class="audio-seek" aria-label="Ses ilerleme çubuğu" />
+          <span id="audioDuration" class="audio-time">0:00</span>
+          <button id="btnAudioMute" class="icon-btn xs" type="button" title="Sesi kapat / aç" aria-label="Sessiz">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+          </button>
+          <audio id="audioPlayer" preload="metadata"></audio>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Alt Gezinme ve İçerik Çubuğu -->
+    <footer class="bottom-dock">
+      <div class="dock-inner">
+        <div class="dock-nav-controls">
+          <button id="btnFirst" class="icon-btn sm" title="İlk Sayfa (Home)" aria-label="İlk Sayfa">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="13 17 18 12 13 7"/><polyline points="6 17 11 12 6 7"/></svg>
+          </button>
+          <button id="btnPrev" class="icon-btn sm" title="Önceki Sayfa (→)" aria-label="Önceki Sayfa">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+
+          <div class="page-indicator">
+            <span class="page-prefix">Sayfa</span>
+            <input id="pageInput" type="text" class="page-input" value="10–11" aria-label="Sayfa numarası" />
+            <span class="page-total">/ 53</span>
+          </div>
+
+          <button id="btnNext" class="icon-btn sm" title="Sonraki Sayfa (←)" aria-label="Sonraki Sayfa">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <button id="btnLast" class="icon-btn sm" title="Son Sayfa (End)" aria-label="Son Sayfa">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="11 17 6 12 11 7"/><polyline points="18 17 13 12 18 7"/></svg>
+          </button>
+        </div>
+
+        <div class="slider-wrap">
+          <input id="pageSlider" type="range" min="0" max="21" value="0" class="page-slider" aria-label="Sayfa kaydırıcı" />
+        </div>
+
+        <div id="spreadMediaPills" class="spread-media-pills"></div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Sol Çekmece (İçindekiler / Medya Dizini / Sayfalar) -->
+  <div id="drawerBackdrop" class="backdrop hidden"></div>
+  <aside id="drawer" class="drawer" aria-hidden="true">
+    <div class="drawer-header">
+      <div class="drawer-title">
+        <h2>Kitap Rehberi</h2>
+        <span class="drawer-sub">28 etkileşimli karekod içerik</span>
+      </div>
+      <button id="btnDrawerClose" class="icon-btn sm" aria-label="Menüyü kapat">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <div class="drawer-tabs" role="tablist">
+      <button class="drawer-tab active" data-tab="sections" role="tab">Bölümler</button>
+      <button class="drawer-tab" data-tab="media" role="tab">İçerikler <span class="tab-count">28</span></button>
+      <button class="drawer-tab" data-tab="thumbs" role="tab">Sayfalar</button>
+    </div>
+
+    <div class="drawer-content">
+      <div id="tabSections" class="tab-panel active"></div>
+      <div id="tabMedia" class="tab-panel">
+        <div class="media-filters">
+          <button class="filter-chip active" data-filter="all">Tümü (28)</button>
+          <button class="filter-chip" data-filter="video">Video (5)</button>
+          <button class="filter-chip" data-filter="audio">Ses (17)</button>
+          <button class="filter-chip" data-filter="interactive">Etkinlik (6)</button>
+        </div>
+        <div id="mediaList" class="media-list"></div>
+      </div>
+      <div id="tabThumbs" class="tab-panel">
+        <div id="thumbsGrid" class="thumbs-grid"></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Video ve Etkileşimli İçerik Penceresi -->
+  <div id="mediaModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitleTr">
+    <div id="modalCard" class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <span id="modalTypeBadge" class="media-badge video">Video</span>
+          <div>
+            <h3 id="modalTitleTr">Video 1</h3>
+            <p id="modalSubtitle" class="modal-sub">
+              <span id="modalTitleAr" class="ar-text">فيديو ١</span>
+              <span class="dot">·</span>
+              <span id="modalPageNum">Sayfa 13</span>
+            </p>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button id="btnVideoSpeed" class="pill-btn subtle hidden" type="button" title="Video oynatma hızı">Hız: 1x</button>
+          <a id="modalExternalLink" href="#" target="_blank" rel="noopener noreferrer" class="pill-btn subtle hidden" title="İçeriği yeni tarayıcı sekmesinde aç">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            <span>Yeni Sekmede Aç</span>
+          </a>
+          <button id="btnModalClose" class="icon-btn sm" title="Kapat (Esc)" aria-label="Kapat">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="modal-body">
+        <!-- Çevrimdışı Yerel HTML5 Video Oynatıcı -->
+        <div id="videoStage" class="video-stage hidden">
+          <video id="modalVideo" class="modal-video" controls playsinline preload="metadata"></video>
+        </div>
+
+        <!-- Etkileşimli Etkinlik (Iframe) -->
+        <div id="iframeStage" class="iframe-stage hidden">
+          <div id="modalLoader" class="iframe-loader">
+            <div class="spinner"></div>
+            <span>Etkileşimli etkinlik yükleniyor...</span>
+          </div>
+          <iframe
+            id="modalIframe"
+            class="modal-iframe"
+            allow="autoplay; fullscreen; encrypted-media; microphone"
+            allowfullscreen
+            title="Etkileşimli İçerik"
+          ></iframe>
+        </div>
+
+        <!-- Çevrimdışı Etkinlik Bilgi Kartı -->
+        <div id="offlineNotice" class="offline-notice hidden">
+          <div class="offline-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="1" y1="1" x2="23" y2="23"/><path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"/><path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"/><path d="M10.71 5.05A16 16 0 0 1 22.58 9"/><path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
+          </div>
+          <h4>İnternet Bağlantısı Gerekli (Articulate 360)</h4>
+          <p id="offlineNoticeDesc">
+            Bu etkinlik bulutta barındırıldığı için şu an çevrimdışı açılamadı. Etkinliği internetsiz de çalıştırmak için Storyline <strong>Publish → Web</strong> çıktısını <code id="offlineFolderPath">activities/etkinlik_1</code> klasörüne ekleyebilirsiniz.
+          </p>
+          <div class="offline-actions">
+            <button id="btnRetryOnline" type="button" class="pill-btn active">Tekrar Dene</button>
+            <a id="offlineExternalBtn" href="#" target="_blank" rel="noopener noreferrer" class="pill-btn subtle">Bağlantıyı Yeni Sekmede Aç</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <span id="modalHint" class="modal-hint">Çevrimdışı yerel dosyadan oynatılıyor.</span>
+        <div id="modalSiblings" class="modal-siblings"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="data.js?v=hd8"></script>
+  <script src="interactive.js?v=hd8"></script>
+  <script src="app.js?v=hd8"></script>
+</body>
+</html>
